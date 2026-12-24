@@ -59,10 +59,10 @@
 
 #define FASTLED_INTERNAL
 class M5Atom {
-   private:
+private:
     bool _isInited = false;
     /* data */
-   public:
+public:
     M5Atom(/* args */);
     ~M5Atom();
 
@@ -71,8 +71,7 @@ class M5Atom {
 
     Button Btn = Button(39, true, 10);
 
-    void begin(bool SerialEnable = true, bool I2CEnable = true,
-               bool DisplayEnable = false);
+    void begin(bool SerialEnable = true, bool I2CEnable = true, bool DisplayEnable = false);
     void update();
 };
 

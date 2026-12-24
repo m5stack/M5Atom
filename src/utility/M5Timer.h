@@ -33,7 +33,7 @@
 typedef std::function<void(void)> timer_callback;
 
 class M5Timer {
-   public:
+public:
     // maximum number of timers
     const static int MAX_TIMERS = 10;
 
@@ -79,17 +79,16 @@ class M5Timer {
     int getNumTimers();
 
     // returns the number of available timers
-    int getNumAvailableTimers() {
+    int getNumAvailableTimers()
+    {
         return MAX_TIMERS - numTimers;
     };
 
-   private:
+private:
     // deferred call constants
-    const static int DEFCALL_DONTRUN = 0;  // don't call the callback function
-    const static int DEFCALL_RUNONLY =
-        1;  // call the callback function but don't delete the timer
-    const static int DEFCALL_RUNANDDEL =
-        2;  // call the callback function and delete the timer
+    const static int DEFCALL_DONTRUN   = 0;  // don't call the callback function
+    const static int DEFCALL_RUNONLY   = 1;  // call the callback function but don't delete the timer
+    const static int DEFCALL_RUNANDDEL = 2;  // call the callback function and delete the timer
 
     // find the first available slot
     int findFirstFreeSlot();

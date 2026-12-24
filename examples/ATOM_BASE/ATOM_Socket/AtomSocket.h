@@ -4,7 +4,7 @@
 #include "M5Atom.h"
 
 class ATOMSOCKET {
-   public:
+public:
     void Init(HardwareSerial& SerialData, int _RelayIO, int _RXD);
     void setVF(float Data);
     void setCF(float Data);
@@ -33,7 +33,7 @@ class ATOMSOCKET {
     float VF;
     float CF;
 
-   private:
+private:
     HardwareSerial* AtomSerial;
     bool Checksum();
 

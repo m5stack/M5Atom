@@ -16,10 +16,11 @@
 the program in the setUp () function will be run, and this part will only be run
 once. 在 ATOM-Matrix
 启动或者复位后，即会开始执行setup()函数中的程序，该部分只会执行一次。 */
-void setup() {
+void setup()
+{
     M5.begin(true, false,
-             true);  // Init Atom-Matrix(Initialize serial port, LED).  初始化
-                     // ATOM-Matrix(初始化串口、LED点阵)
+             true);               // Init Atom-Matrix(Initialize serial port, LED).  初始化
+                                  // ATOM-Matrix(初始化串口、LED点阵)
     delay(50);                    // delay 50ms.  延迟50ms
     M5.dis.drawpix(0, 0x00ff00);  // Light the LED with the specified RGB color
                                   // 00ff00(Atom-Matrix has only one light).
@@ -32,9 +33,9 @@ uint8_t FSM = 0;  // Store the number of key presses.  存储按键按下次数
 The loop() function is an infinite loop in which the program runs repeatedly
 在setup()函数中的程序执行完后，会接着执行loop()函数中的程序
 loop()函数是一个死循环，其中的程序会不断的重复运行 */
-void loop() {
-    if (M5.Btn
-            .wasPressed()) {  // Check if the key is pressed. 检测按键是否被按下
+void loop()
+{
+    if (M5.Btn.wasPressed()) {  // Check if the key is pressed. 检测按键是否被按下
         switch (FSM) {
             case 0:
                 M5.dis.drawpix(0, 0xfff000);  // YELLOW 黄色

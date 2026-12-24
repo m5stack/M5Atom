@@ -3,10 +3,9 @@
 
 // library interface description
 class StepperDriver {
-   public:
+public:
     // constructors:
-    StepperDriver(int number_of_steps, int step_division, int en_pin,
-                  int dir_pin, int step_pin);
+    StepperDriver(int number_of_steps, int step_division, int en_pin, int dir_pin, int step_pin);
 
     // speed setter method:
     void setSpeed(float rpm);
@@ -18,7 +17,7 @@ class StepperDriver {
 
     void step(long steps_to_move, long steps_acc, long steps_dec);
 
-   private:
+private:
     void setDirection(long steps_to_move);
 
     void move();

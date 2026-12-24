@@ -5,7 +5,7 @@
 #include "CAN.h"
 
 class ESP32CAN {
-   public:
+public:
     int CANInit();
     int CANConfigFilter(const CAN_filter_t* p_filter);
     int CANWriteFrame(const CAN_frame_t* p_frame);

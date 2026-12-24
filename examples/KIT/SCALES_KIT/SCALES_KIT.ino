@@ -26,7 +26,8 @@ Libraries:
 
 HX711 scale;
 
-void setup() {
+void setup()
+{
     M5.begin(true, false, true);
     Serial.println("Calibration sensor....");
     M5.dis.fillpix(0xff0000);
@@ -40,7 +41,8 @@ void setup() {
     Serial.println("Click Btn B Switch to Calibration mode");
 }
 
-void loop() {
+void loop()
+{
     float weight = scale.get_units(1) / 1000.0;
     if (weight >= 0) {
         Serial.printf("Weight: %.2fkg \r\n", weight);

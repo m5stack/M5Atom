@@ -20,18 +20,17 @@ double r_rand = 180 / PI;
 the program in the setUp () function will be run, and this part will only be run
 once. 在 ATOM-Matrix
 启动或者复位后，即会开始执行setup()函数中的程序，该部分只会执行一次。 */
-void setup() {
+void setup()
+{
     M5.begin(true, true,
              true);  // Init Atom-Matrix(Initialize serial port, LED matrix).
                      // 初始化 ATOM-Matrix(初始化串口、LED点阵)
     M5.IMU.Init();   // Init IMU sensor.  初始化姿态传感器
 }
 
-CRGB HSVtoRGB(
-    uint16_t h, uint16_t s,
-    uint16_t
-        v) {  // Adjust the color of Atom-Matrix LED Matrix according to posture
-              // (optional).  根据姿态调整ATOM-Matrix点阵LED颜色（可选择性添加）
+CRGB HSVtoRGB(uint16_t h, uint16_t s, uint16_t v)
+{  // Adjust the color of Atom-Matrix LED Matrix according to posture
+   // (optional).  根据姿态调整ATOM-Matrix点阵LED颜色（可选择性添加）
     CRGB ReRGB(0, 0, 0);
     int i;
     float RGB_min, RGB_max;
@@ -81,7 +80,8 @@ CRGB HSVtoRGB(
 The loop() function is an infinite loop in which the program runs repeatedly
 在setup()函数中的程序执行完后，会接着执行loop()函数中的程序
 loop()函数是一个死循环，其中的程序会不断的重复运行 */
-void loop() {
+void loop()
+{
     delay(50);  // Delay 50ms 延迟50ms
     M5.IMU.getAttitude(&pitch,
                        &roll);  // Read the attitude (pitch, heading) of the IMU
@@ -94,7 +94,6 @@ void loop() {
 
     val = (val * 6) > 100 ? 100 : val * 6;
     led = HSVtoRGB(arc, val, 100);
-    M5.dis.fillpix(
-        led);  // Fill the whole LED lattice with the color obtained according
-               // to the attitude.  将根据姿态获取的颜色填充至整个LED点阵
+    M5.dis.fillpix(led);  // Fill the whole LED lattice with the color obtained according
+                          // to the attitude.  将根据姿态获取的颜色填充至整个LED点阵
 }

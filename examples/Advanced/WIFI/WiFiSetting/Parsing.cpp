@@ -24,15 +24,15 @@
 #include "WiFiClient.h"
 #include "WebServer.h"
 
-//#define DEBUG_ESP_HTTP_SERVER
+// #define DEBUG_ESP_HTTP_SERVER
 #ifdef DEBUG_ESP_PORT
 #define DEBUG_OUTPUT DEBUG_ESP_PORT
 #else
 #define DEBUG_OUTPUT Serial
 #endif
 
-static char* readBytesWithTimeout(WiFiClient& client, size_t maxLength,
-                                  size_t& dataLength, int timeout_ms) {
+static char* readBytesWithTimeout(WiFiClient& client, size_t maxLength, size_t& dataLength, int timeout_ms)
+{
     char* buf  = nullptr;
     dataLength = 0;
     while (dataLength < maxLength) {
@@ -62,7 +62,8 @@ static char* readBytesWithTimeout(WiFiClient& client, size_t maxLength,
     return buf;
 }
 
-bool WebServer::_parseRequest(WiFiClient& client) {
+bool WebServer::_parseRequest(WiFiClient& client)
+{
     // Read the first line of HTTP request
     String req = client.readStringUntil('\r');
     client.readStringUntil('\n');
@@ -128,8 +129,7 @@ bool WebServer::_parseRequest(WiFiClient& client) {
 
     String formData;
     // below is needed only when POST type request
-    if (method == HTTP_POST || method == HTTP_PUT || method == HTTP_PATCH ||
-        method == HTTP_DELETE) {
+    if (method == HTTP_POST || method == HTTP_PUT || method == HTTP_PATCH || method == HTTP_DELETE) {
         String boundaryStr;
         String headerName;
         String headerValue;
@@ -160,14 +160,12 @@ bool WebServer::_parseRequest(WiFiClient& client) {
             if (headerName.equalsIgnoreCase("Content-Type")) {
                 if (headerValue.startsWith("text/plain")) {
                     isForm = false;
-                } else if (headerValue.startsWith(
-                               "application/x-www-form-urlencoded")) {
+                } else if (headerValue.startsWith("application/x-www-form-urlencoded")) {
                     isForm    = false;
                     isEncoded = true;
                 } else if (headerValue.startsWith("multipart/")) {
-                    boundaryStr =
-                        headerValue.substring(headerValue.indexOf('=') + 1);
-                    isForm = true;
+                    boundaryStr = headerValue.substring(headerValue.indexOf('=') + 1);
+                    isForm      = true;
                 }
             } else if (headerName.equalsIgnoreCase("Content-Length")) {
                 contentLength = headerValue.toInt();
@@ -178,8 +176,7 @@ bool WebServer::_parseRequest(WiFiClient& client) {
 
         if (!isForm) {
             size_t plainLength;
-            char* plainBuf = readBytesWithTimeout(
-                client, contentLength, plainLength, HTTP_MAX_POST_WAIT);
+            char* plainBuf = readBytesWithTimeout(client, contentLength, plainLength, HTTP_MAX_POST_WAIT);
             if (plainLength < contentLength) {
                 free(plainBuf);
                 return false;
@@ -257,8 +254,8 @@ bool WebServer::_parseRequest(WiFiClient& client) {
     return true;
 }
 
-bool WebServer::_collectHeader(const char* headerName,
-                               const char* headerValue) {
+bool WebServer::_collectHeader(const char* headerName, const char* headerValue)
+{
     for (int i = 0; i < _headerKeysCount; i++) {
         if (_currentHeaders[i].key.equalsIgnoreCase(headerName)) {
             _currentHeaders[i].value = headerValue;
@@ -268,7 +265,8 @@ bool WebServer::_collectHeader(const char* headerName,
     return false;
 }
 
-void WebServer::_parseArguments(String data) {
+void WebServer::_parseArguments(String data)
+{
 #ifdef DEBUG_ESP_HTTP_SERVER
     DEBUG_OUTPUT.print("args: ");
     DEBUG_OUTPUT.println(data);
@@ -307,8 +305,7 @@ void WebServer::_parseArguments(String data) {
         DEBUG_OUTPUT.print(" &@ ");
         DEBUG_OUTPUT.println(next_arg_index);
 #endif
-        if ((equal_sign_index == -1) ||
-            ((equal_sign_index > next_arg_index) && (next_arg_index != -1))) {
+        if ((equal_sign_index == -1) || ((equal_sign_index > next_arg_index) && (next_arg_index != -1))) {
 #ifdef DEBUG_ESP_HTTP_SERVER
             DEBUG_OUTPUT.print("arg missing value: ");
             DEBUG_OUTPUT.println(iarg);
@@ -319,7 +316,7 @@ void WebServer::_parseArguments(String data) {
         }
         RequestArgument& arg = _currentArgs[iarg];
         arg.key              = data.substring(pos, equal_sign_index);
-        arg.value = data.substring(equal_sign_index + 1, next_arg_index);
+        arg.value            = data.substring(equal_sign_index + 1, next_arg_index);
 #ifdef DEBUG_ESP_HTTP_SERVER
         DEBUG_OUTPUT.print("arg ");
         DEBUG_OUTPUT.print(iarg);
@@ -339,7 +336,8 @@ void WebServer::_parseArguments(String data) {
 #endif
 }
 
-void WebServer::_uploadWriteByte(uint8_t b) {
+void WebServer::_uploadWriteByte(uint8_t b)
+{
     if (_currentUpload.currentSize == HTTP_UPLOAD_BUFLEN) {
         if (_currentHandler && _currentHandler->canUpload(_currentUri))
             _currentHandler->upload(*this, _currentUri, _currentUpload);
@@ -349,7 +347,8 @@ void WebServer::_uploadWriteByte(uint8_t b) {
     _currentUpload.buf[_currentUpload.currentSize++] = b;
 }
 
-uint8_t WebServer::_uploadReadByte(WiFiClient& client) {
+uint8_t WebServer::_uploadReadByte(WiFiClient& client)
+{
     int res = client.read();
     if (res == -1) {
         while (!client.available() && client.connected()) yield();
@@ -358,7 +357,8 @@ uint8_t WebServer::_uploadReadByte(WiFiClient& client) {
     return (uint8_t)res;
 }
 
-bool WebServer::_parseForm(WiFiClient& client, String boundary, uint32_t len) {
+bool WebServer::_parseForm(WiFiClient& client, String boundary, uint32_t len)
+{
     (void)len;
 #ifdef DEBUG_ESP_HTTP_SERVER
     DEBUG_OUTPUT.print("Parse Form: Boundary: ");
@@ -387,8 +387,7 @@ bool WebServer::_parseForm(WiFiClient& client, String boundary, uint32_t len) {
 
             line = client.readStringUntil('\r');
             client.readStringUntil('\n');
-            if (line.length() > 19 &&
-                line.substring(0, 19).equalsIgnoreCase("Content-Disposition")) {
+            if (line.length() > 19 && line.substring(0, 19).equalsIgnoreCase("Content-Disposition")) {
                 int nameStart = line.indexOf('=');
                 if (nameStart != -1) {
                     argName   = line.substring(nameStart + 2);
@@ -396,17 +395,15 @@ bool WebServer::_parseForm(WiFiClient& client, String boundary, uint32_t len) {
                     if (nameStart == -1) {
                         argName = argName.substring(0, argName.length() - 1);
                     } else {
-                        argFilename = argName.substring(nameStart + 2,
-                                                        argName.length() - 1);
-                        argName   = argName.substring(0, argName.indexOf('"'));
-                        argIsFile = true;
+                        argFilename = argName.substring(nameStart + 2, argName.length() - 1);
+                        argName     = argName.substring(0, argName.indexOf('"'));
+                        argIsFile   = true;
 #ifdef DEBUG_ESP_HTTP_SERVER
                         DEBUG_OUTPUT.print("PostArg FileName: ");
                         DEBUG_OUTPUT.println(argFilename);
 #endif
                         // use GET to set the filename if uploading using blob
-                        if (argFilename == "blob" && hasArg("filename"))
-                            argFilename = arg("filename");
+                        if (argFilename == "blob" && hasArg("filename")) argFilename = arg("filename");
                     }
 #ifdef DEBUG_ESP_HTTP_SERVER
                     DEBUG_OUTPUT.print("PostArg Name: ");
@@ -415,9 +412,7 @@ bool WebServer::_parseForm(WiFiClient& client, String boundary, uint32_t len) {
                     argType = "text/plain";
                     line    = client.readStringUntil('\r');
                     client.readStringUntil('\n');
-                    if (line.length() > 12 &&
-                        line.substring(0, 12).equalsIgnoreCase(
-                            "Content-Type")) {
+                    if (line.length() > 12 && line.substring(0, 12).equalsIgnoreCase("Content-Type")) {
                         argType = line.substring(line.indexOf(':') + 2);
                         // skip next line
                         client.readStringUntil('\r');
@@ -464,27 +459,22 @@ bool WebServer::_parseForm(WiFiClient& client, String boundary, uint32_t len) {
                         DEBUG_OUTPUT.print(" Type: ");
                         DEBUG_OUTPUT.println(_currentUpload.type);
 #endif
-                        if (_currentHandler &&
-                            _currentHandler->canUpload(_currentUri))
-                            _currentHandler->upload(*this, _currentUri,
-                                                    _currentUpload);
+                        if (_currentHandler && _currentHandler->canUpload(_currentUri))
+                            _currentHandler->upload(*this, _currentUri, _currentUpload);
                         _currentUpload.status = UPLOAD_FILE_WRITE;
                         uint8_t argByte       = _uploadReadByte(client);
                     readfile:
                         while (argByte != 0x0D) {
-                            if (!client.connected())
-                                return _parseFormUploadAborted();
+                            if (!client.connected()) return _parseFormUploadAborted();
                             _uploadWriteByte(argByte);
                             argByte = _uploadReadByte(client);
                         }
 
                         argByte = _uploadReadByte(client);
-                        if (!client.connected())
-                            return _parseFormUploadAborted();
+                        if (!client.connected()) return _parseFormUploadAborted();
                         if (argByte == 0x0A) {
                             argByte = _uploadReadByte(client);
-                            if (!client.connected())
-                                return _parseFormUploadAborted();
+                            if (!client.connected()) return _parseFormUploadAborted();
                             if ((char)argByte != '-') {
                                 // continue reading the file
                                 _uploadWriteByte(0x0D);
@@ -492,8 +482,7 @@ bool WebServer::_parseForm(WiFiClient& client, String boundary, uint32_t len) {
                                 goto readfile;
                             } else {
                                 argByte = _uploadReadByte(client);
-                                if (!client.connected())
-                                    return _parseFormUploadAborted();
+                                if (!client.connected()) return _parseFormUploadAborted();
                                 if ((char)argByte != '-') {
                                     // continue reading the file
                                     _uploadWriteByte(0x0D);
@@ -506,19 +495,13 @@ bool WebServer::_parseForm(WiFiClient& client, String boundary, uint32_t len) {
                             uint8_t endBuf[boundary.length()];
                             client.readBytes(endBuf, boundary.length());
 
-                            if (strstr((const char*)endBuf, boundary.c_str()) !=
-                                NULL) {
-                                if (_currentHandler &&
-                                    _currentHandler->canUpload(_currentUri))
-                                    _currentHandler->upload(*this, _currentUri,
-                                                            _currentUpload);
-                                _currentUpload.totalSize +=
-                                    _currentUpload.currentSize;
+                            if (strstr((const char*)endBuf, boundary.c_str()) != NULL) {
+                                if (_currentHandler && _currentHandler->canUpload(_currentUri))
+                                    _currentHandler->upload(*this, _currentUri, _currentUpload);
+                                _currentUpload.totalSize += _currentUpload.currentSize;
                                 _currentUpload.status = UPLOAD_FILE_END;
-                                if (_currentHandler &&
-                                    _currentHandler->canUpload(_currentUri))
-                                    _currentHandler->upload(*this, _currentUri,
-                                                            _currentUpload);
+                                if (_currentHandler && _currentHandler->canUpload(_currentUri))
+                                    _currentHandler->upload(*this, _currentUri, _currentUpload);
 #ifdef DEBUG_ESP_HTTP_SERVER
                                 DEBUG_OUTPUT.print("End File: ");
                                 DEBUG_OUTPUT.print(_currentUpload.filename);
@@ -559,9 +542,7 @@ bool WebServer::_parseForm(WiFiClient& client, String boundary, uint32_t len) {
         }
 
         int iarg;
-        int totalArgs = ((32 - postArgsLen) < _currentArgCount)
-                            ? (32 - postArgsLen)
-                            : _currentArgCount;
+        int totalArgs = ((32 - postArgsLen) < _currentArgCount) ? (32 - postArgsLen) : _currentArgCount;
         for (iarg = 0; iarg < totalArgs; iarg++) {
             RequestArgument& arg = postArgs[postArgsLen++];
             arg.key              = _currentArgs[iarg].key;
@@ -585,7 +566,8 @@ bool WebServer::_parseForm(WiFiClient& client, String boundary, uint32_t len) {
     return false;
 }
 
-String WebServer::urlDecode(const String& text) {
+String WebServer::urlDecode(const String& text)
+{
     String decoded   = "";
     char temp[]      = "0x00";
     unsigned int len = text.length();
@@ -610,7 +592,8 @@ String WebServer::urlDecode(const String& text) {
     return decoded;
 }
 
-bool WebServer::_parseFormUploadAborted() {
+bool WebServer::_parseFormUploadAborted()
+{
     _currentUpload.status = UPLOAD_FILE_ABORTED;
     if (_currentHandler && _currentHandler->canUpload(_currentUri))
         _currentHandler->upload(*this, _currentUri, _currentUpload);

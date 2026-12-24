@@ -13,12 +13,11 @@
 */
 #include "M5Atom.h"
 
-uint8_t
-    DisBuff[2 + 5 * 5 * 3];  // Used to store RGB color values.  用来存储RBG色值
+uint8_t DisBuff[2 + 5 * 5 * 3];  // Used to store RGB color values.  用来存储RBG色值
 
-void setBuff(uint8_t Rdata, uint8_t Gdata,
-             uint8_t Bdata) {  // Set the colors of LED, and save the relevant
-                               // data to DisBuff[].  设置RGB灯的颜色
+void setBuff(uint8_t Rdata, uint8_t Gdata, uint8_t Bdata)
+{  // Set the colors of LED, and save the relevant
+   // data to DisBuff[].  设置RGB灯的颜色
     DisBuff[0] = 0x05;
     DisBuff[1] = 0x05;
     for (int i = 0; i < 25; i++) {
@@ -31,14 +30,14 @@ void setBuff(uint8_t Rdata, uint8_t Gdata,
 the program in the setUp () function will be run, and this part will only be run
 once. 在 ATOM-Matrix
 启动或者复位后，即会开始执行setup()函数中的程序，该部分只会执行一次。 */
-void setup() {
+void setup()
+{
     M5.begin(true, false,
              true);  // Init Atom-Matrix(Initialize serial port, LED).  初始化
                      // ATOM-Matrix(初始化串口、LED点阵)
-    delay(10);  // delay10ms.  延迟10ms
+    delay(10);       // delay10ms.  延迟10ms
     setBuff(0xff, 0x00, 0x00);
-    M5.dis.displaybuff(
-        DisBuff);  // Display the DisBuff color on the LED.  同步所设置的颜色
+    M5.dis.displaybuff(DisBuff);  // Display the DisBuff color on the LED.  同步所设置的颜色
 }
 
 uint8_t FSM = 0;  // Store the number of key presses.  存储按键按下次数
@@ -47,9 +46,9 @@ uint8_t FSM = 0;  // Store the number of key presses.  存储按键按下次数
 The loop() function is an infinite loop in which the program runs repeatedly
 在setup()函数中的程序执行完后，会接着执行loop()函数中的程序
 loop()函数是一个死循环，其中的程序会不断的重复运行 */
-void loop() {
-    if (M5.Btn
-            .wasPressed()) {  // Check if the key is pressed. 检测按键是否被按下
+void loop()
+{
+    if (M5.Btn.wasPressed()) {  // Check if the key is pressed. 检测按键是否被按下
         switch (FSM) {
             case 0:
                 setBuff(0x40, 0x00, 0x00);

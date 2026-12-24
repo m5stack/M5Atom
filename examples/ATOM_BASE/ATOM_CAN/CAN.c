@@ -51,7 +51,8 @@ static void CAN_isr(void *arg_p);
 static int CAN_write_frame_phy(const CAN_frame_t *p_frame);
 static SemaphoreHandle_t sem_tx_complete;
 
-static void CAN_isr(void *arg_p) {
+static void CAN_isr(void *arg_p)
+{
     // Interrupt flag buffer
     __CAN_IRQ_t interrupt;
     BaseType_t higherPriorityTaskWoken = pdFALSE;
@@ -60,8 +61,7 @@ static void CAN_isr(void *arg_p) {
     interrupt = MODULE_CAN->IR.U;
 
     // Handle RX frame available interrupt
-    if ((interrupt & __CAN_IRQ_RX) != 0)
-        CAN_read_frame_phy(&higherPriorityTaskWoken);
+    if ((interrupt & __CAN_IRQ_RX) != 0) CAN_read_frame_phy(&higherPriorityTaskWoken);
 
     // Handle TX complete interrupt
     // Handle error interrupts.
@@ -79,7 +79,8 @@ static void CAN_isr(void *arg_p) {
     if (higherPriorityTaskWoken) portYIELD_FROM_ISR();
 }
 
-static void CAN_read_frame_phy(BaseType_t *higherPriorityTaskWoken) {
+static void CAN_read_frame_phy(BaseType_t *higherPriorityTaskWoken)
+{
     // byte iterator
     uint8_t __byte_i;
 
@@ -104,8 +105,7 @@ static void CAN_read_frame_phy(BaseType_t *higherPriorityTaskWoken) {
 
         // deep copy data bytes
         for (__byte_i = 0; __byte_i < __frame.FIR.B.DLC; __byte_i++)
-            __frame.data.u8[__byte_i] =
-                MODULE_CAN->MBX_CTRL.FCTRL.TX_RX.STD.data[__byte_i];
+            __frame.data.u8[__byte_i] = MODULE_CAN->MBX_CTRL.FCTRL.TX_RX.STD.data[__byte_i];
     }
     // extended frame
     else {
@@ -114,19 +114,18 @@ static void CAN_read_frame_phy(BaseType_t *higherPriorityTaskWoken) {
 
         // deep copy data bytes
         for (__byte_i = 0; __byte_i < __frame.FIR.B.DLC; __byte_i++)
-            __frame.data.u8[__byte_i] =
-                MODULE_CAN->MBX_CTRL.FCTRL.TX_RX.EXT.data[__byte_i];
+            __frame.data.u8[__byte_i] = MODULE_CAN->MBX_CTRL.FCTRL.TX_RX.EXT.data[__byte_i];
     }
 
     // send frame to input queue
-    xQueueSendToBackFromISR(CAN_cfg.rx_queue, &__frame,
-                            higherPriorityTaskWoken);
+    xQueueSendToBackFromISR(CAN_cfg.rx_queue, &__frame, higherPriorityTaskWoken);
 
     // Let the hardware know the frame has been read.
     MODULE_CAN->CMR.B.RRB = 1;
 }
 
-static int CAN_write_frame_phy(const CAN_frame_t *p_frame) {
+static int CAN_write_frame_phy(const CAN_frame_t *p_frame)
+{
     // byte iterator
     uint8_t __byte_i;
 
@@ -140,8 +139,7 @@ static int CAN_write_frame_phy(const CAN_frame_t *p_frame) {
 
         // Copy the frame data to the hardware
         for (__byte_i = 0; __byte_i < p_frame->FIR.B.DLC; __byte_i++)
-            MODULE_CAN->MBX_CTRL.FCTRL.TX_RX.STD.data[__byte_i] =
-                p_frame->data.u8[__byte_i];
+            MODULE_CAN->MBX_CTRL.FCTRL.TX_RX.STD.data[__byte_i] = p_frame->data.u8[__byte_i];
 
     }
     // extended frame
@@ -151,8 +149,7 @@ static int CAN_write_frame_phy(const CAN_frame_t *p_frame) {
 
         // Copy the frame data to the hardware
         for (__byte_i = 0; __byte_i < p_frame->FIR.B.DLC; __byte_i++)
-            MODULE_CAN->MBX_CTRL.FCTRL.TX_RX.EXT.data[__byte_i] =
-                p_frame->data.u8[__byte_i];
+            MODULE_CAN->MBX_CTRL.FCTRL.TX_RX.EXT.data[__byte_i] = p_frame->data.u8[__byte_i];
     }
 
     // Transmit frame
@@ -161,7 +158,8 @@ static int CAN_write_frame_phy(const CAN_frame_t *p_frame) {
     return 0;
 }
 
-int CAN_init() {
+int CAN_init()
+{
     // Time quantum
     double __tq;
 
@@ -213,8 +211,7 @@ int CAN_init() {
     }
 
     // set baud rate prescaler
-    MODULE_CAN->BTR0.B.BRP =
-        (uint8_t)round((((APB_CLK_FREQ * __tq) / 2) - 1) / 1000000) - 1;
+    MODULE_CAN->BTR0.B.BRP = (uint8_t)round((((APB_CLK_FREQ * __tq) / 2) - 1) / 1000000) - 1;
 
     /* Set sampling
      * 1 -> triple; the bus is sampled three times; recommended for low/medium
@@ -260,7 +257,8 @@ int CAN_init() {
     return 0;
 }
 
-int CAN_write_frame(const CAN_frame_t *p_frame) {
+int CAN_write_frame(const CAN_frame_t *p_frame)
+{
     if (sem_tx_complete == NULL) {
         return -1;
     }
@@ -274,14 +272,16 @@ int CAN_write_frame(const CAN_frame_t *p_frame) {
     return 0;
 }
 
-int CAN_stop() {
+int CAN_stop()
+{
     // enter reset mode
     MODULE_CAN->MOD.B.RM = 1;
 
     return 0;
 }
 
-int CAN_config_filter(const CAN_filter_t *p_filter) {
+int CAN_config_filter(const CAN_filter_t *p_filter)
+{
     __filter.FM   = p_filter->FM;
     __filter.ACR0 = p_filter->ACR0;
     __filter.ACR1 = p_filter->ACR1;

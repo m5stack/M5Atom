@@ -50,7 +50,8 @@ static uint8_t microphonedata0[1024 * 70];
 int16_t *buffptr;
 uint32_t data_offset = 0;
 
-void setup() {
+void setup()
+{
     M5.begin(true, false, true);
     M5.dis.clear();
 
@@ -82,28 +83,24 @@ void setup() {
 String SpakeStr;
 bool Spakeflag = false;
 
-void loop() {
+void loop()
+{
     if (M5.Btn.isPressed()) {
         data_offset = 0;
         Spakeflag   = false;
         InitI2SSpeakOrMic(MODE_MIC);
         M5.dis.drawpix(0, CRGB(128, 128, 0));
         while (1) {
-            const size_t bytes_to_read =
-                min<size_t>(DATA_SIZE, sizeof(microphonedata0) - data_offset);
-            const size_t bytes_read =
-                ReadMicData(microphonedata0 + data_offset, bytes_to_read);
+            const size_t bytes_to_read = min<size_t>(DATA_SIZE, sizeof(microphonedata0) - data_offset);
+            const size_t bytes_read    = ReadMicData(microphonedata0 + data_offset, bytes_to_read);
             data_offset += bytes_read;
             M5.update();
-            if (bytes_read == 0 || M5.Btn.isReleased() ||
-                data_offset >= sizeof(microphonedata0))
-                break;
+            if (bytes_read == 0 || M5.Btn.isReleased() || data_offset >= sizeof(microphonedata0)) break;
             // delay(60);
         }
         Serial.println("end");
 
-        if (rest.Pcm2String(microphonedata0, data_offset, DEV_PID_MANDARIN,
-                            &SpakeStr) != -1) {
+        if (rest.Pcm2String(microphonedata0, data_offset, DEV_PID_MANDARIN, &SpakeStr) != -1) {
             Serial.println(SpakeStr);
             Spakeflag = true;
             M5.dis.drawpix(0, CRGB(128, 0, 128));
@@ -123,20 +120,20 @@ void loop() {
     delay(100);
 }
 
-bool InitI2SSpeakOrMic(int mode) {
+bool InitI2SSpeakOrMic(int mode)
+{
 #if USE_NEW_I2S_API
     I2S.end();
     I2S.setTimeout(kRecordTimeout);
 
     if (mode == MODE_MIC) {
         I2S.setPinsPdmRx(CONFIG_I2S_LRCK_PIN, CONFIG_I2S_DATA_IN_PIN);
-        if (!I2S.begin(I2S_MODE_PDM_RX, kSampleRate, I2S_DATA_BIT_WIDTH_16BIT,
-                       I2S_SLOT_MODE_MONO)) {
+        if (!I2S.begin(I2S_MODE_PDM_RX, kSampleRate, I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_MONO)) {
             return false;
         }
 
-        i2s_pdm_rx_slot_config_t slot_cfg = I2S_PDM_RX_SLOT_DEFAULT_CONFIG(
-            I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_MONO);
+        i2s_pdm_rx_slot_config_t slot_cfg =
+            I2S_PDM_RX_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_MONO);
         slot_cfg.slot_mask = I2S_PDM_SLOT_RIGHT;
 
         i2s_chan_handle_t rx_chan = I2S.rxChan();
@@ -155,23 +152,19 @@ bool InitI2SSpeakOrMic(int mode) {
         return true;
     }
 
-    I2S.setPins(CONFIG_I2S_BCK_PIN, CONFIG_I2S_LRCK_PIN, CONFIG_I2S_DATA_PIN,
-                -1, -1);
-    return I2S.begin(I2S_MODE_STD, kSampleRate, I2S_DATA_BIT_WIDTH_16BIT,
-                     I2S_SLOT_MODE_MONO, I2S_STD_SLOT_RIGHT);
+    I2S.setPins(CONFIG_I2S_BCK_PIN, CONFIG_I2S_LRCK_PIN, CONFIG_I2S_DATA_PIN, -1, -1);
+    return I2S.begin(I2S_MODE_STD, kSampleRate, I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_MONO, I2S_STD_SLOT_RIGHT);
 #else
     esp_err_t err = ESP_OK;
 
     i2s_driver_uninstall(SPEAK_I2S_NUMBER);
     i2s_config_t i2s_config = {
-        .mode        = (i2s_mode_t)(I2S_MODE_MASTER),
-        .sample_rate = kSampleRate,
-        .bits_per_sample =
-            I2S_BITS_PER_SAMPLE_16BIT,  // is fixed at 12bit, stereo, MSB
-        .channel_format = I2S_CHANNEL_FMT_ALL_RIGHT,
+        .mode            = (i2s_mode_t)(I2S_MODE_MASTER),
+        .sample_rate     = kSampleRate,
+        .bits_per_sample = I2S_BITS_PER_SAMPLE_16BIT,  // is fixed at 12bit, stereo, MSB
+        .channel_format  = I2S_CHANNEL_FMT_ALL_RIGHT,
 #if ESP_IDF_VERSION > ESP_IDF_VERSION_VAL(4, 1, 0)
-        .communication_format =
-            I2S_COMM_FORMAT_STAND_I2S,  // Set the format of the communication.
+        .communication_format = I2S_COMM_FORMAT_STAND_I2S,  // Set the format of the communication.
 #else  // 设置通讯格式
         .communication_format = I2S_COMM_FORMAT_I2S,
 #endif
@@ -180,11 +173,10 @@ bool InitI2SSpeakOrMic(int mode) {
         .dma_buf_len      = 60,
     };
     if (mode == MODE_MIC) {
-        i2s_config.mode =
-            (i2s_mode_t)(I2S_MODE_MASTER | I2S_MODE_RX | I2S_MODE_PDM);
+        i2s_config.mode = (i2s_mode_t)(I2S_MODE_MASTER | I2S_MODE_RX | I2S_MODE_PDM);
     } else {
-        i2s_config.mode     = (i2s_mode_t)(I2S_MODE_MASTER | I2S_MODE_TX);
-        i2s_config.use_apll = false;
+        i2s_config.mode               = (i2s_mode_t)(I2S_MODE_MASTER | I2S_MODE_TX);
+        i2s_config.use_apll           = false;
         i2s_config.tx_desc_auto_clear = true;
     }
 
@@ -204,20 +196,19 @@ bool InitI2SSpeakOrMic(int mode) {
     Serial.println("Init i2s_set_pin");
     err += i2s_set_pin(SPEAK_I2S_NUMBER, &tx_pin_config);
     Serial.println("Init i2s_set_clk");
-    err += i2s_set_clk(SPEAK_I2S_NUMBER, kSampleRate, I2S_BITS_PER_SAMPLE_16BIT,
-                       I2S_CHANNEL_MONO);
+    err += i2s_set_clk(SPEAK_I2S_NUMBER, kSampleRate, I2S_BITS_PER_SAMPLE_16BIT, I2S_CHANNEL_MONO);
 
     return (err == ESP_OK);
 #endif
 }
 
-size_t ReadMicData(uint8_t *buffer, size_t size) {
+size_t ReadMicData(uint8_t *buffer, size_t size)
+{
 #if USE_NEW_I2S_API
     return I2S.readBytes((char *)buffer, size);
 #else
     size_t bytes_read = 0;
-    i2s_read(SPEAK_I2S_NUMBER, (char *)buffer, size, &bytes_read,
-             (kRecordTimeout / portTICK_RATE_MS));
+    i2s_read(SPEAK_I2S_NUMBER, (char *)buffer, size, &bytes_read, (kRecordTimeout / portTICK_RATE_MS));
     return bytes_read;
 #endif
 }

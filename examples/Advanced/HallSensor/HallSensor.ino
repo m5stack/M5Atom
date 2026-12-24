@@ -18,8 +18,7 @@
 
 #define RANGE 320
 
-float HallOffset =
-    0;  // Store the initial value of magnetic force.  存储磁力的初值
+float HallOffset           = 0;  // Store the initial value of magnetic force.  存储磁力的初值
 float LowPassFilteredValue = 0;
 
 float ESP32_hallRead()  // ESP32 hall value read.  ESP32霍尔值读取
@@ -31,33 +30,32 @@ float ESP32_hallRead()  // ESP32 hall value read.  ESP32霍尔值读取
     return value / count * 10;
 }
 
-void setup() {
+void setup()
+{
     M5.begin();                            // Init M5Atom.  初始化M5Atom
     Serial.println("ESP32 Hall sensor:");  // Serial printout.  串口打印输出
-    HallOffset =
-        ESP32_hallRead();  // callibrate the output value to the magnetic field
-                           // at start up.  在启动时将输出值校准到磁场
+    HallOffset = ESP32_hallRead();         // callibrate the output value to the magnetic field
+                                           // at start up.  在启动时将输出值校准到磁场
 }
 
-void showSignal() {
+void showSignal()
+{
     int n;
-    for (n = 0; n < RANGE;
-         n++)  // Within the horizontal resolution, each pixel is drawn
-               // according to the calculated magnetic force
-    {          //在此范围内,根据计算得到的磁力大小
-        float value =
-            ESP32_hallRead() - HallOffset;  // Reduce the influence of own
-                                            // magnetism.  减少自身磁力的影响
+    for (n = 0; n < RANGE; n++)                       // Within the horizontal resolution, each pixel is drawn
+                                                      // according to the calculated magnetic force
+    {                                                 // 在此范围内,根据计算得到的磁力大小
+        float value = ESP32_hallRead() - HallOffset;  // Reduce the influence of own
+                                                      // magnetism.  减少自身磁力的影响
         LowPassFilteredValue += (value - LowPassFilteredValue) * 0.05;
-        Serial.printf("Low Pass Filtered Value:%d\n",
-                      (int)LowPassFilteredValue);
+        Serial.printf("Low Pass Filtered Value:%d\n", (int)LowPassFilteredValue);
         if (n > 0) {
             Serial.printf("Magnetic value:%.2f\n\n", value);
         }
     }
 }
 
-void loop(void) {
+void loop(void)
+{
     showSignal();
     delay(200);
 }

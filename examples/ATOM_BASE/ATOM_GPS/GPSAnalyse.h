@@ -6,7 +6,7 @@
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 
-//#define DEBUG_GPS
+// #define DEBUG_GPS
 
 typedef struct GNRMC {
     String pamstr[13];
@@ -71,7 +71,7 @@ typedef struct GPGLL
 */
 
 class GPSAnalyse : public Task {
-   private:
+private:
     /* data */
     String _GPS_Str;
     HardwareSerial *_serial;
@@ -90,7 +90,7 @@ class GPSAnalyse : public Task {
     GNGSA_t _s_GNGAS;
     GPGSV_t _s_GPGSV;
 
-   public:
+public:
     GPSAnalyse();
     ~GPSAnalyse();
     void setSerialPtr(HardwareSerial &serial);

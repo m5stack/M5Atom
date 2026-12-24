@@ -20,41 +20,36 @@
 const char* ssid     = "M5";
 const char* password = "213@123";
 
-void browseService(const char* service,
-                   const char* proto) {  // find devices.  查找设备
+void browseService(const char* service, const char* proto)
+{  // find devices.  查找设备
     Serial.printf("Browsing for service _%s._%s.local. ... ", service, proto);
-    int n =
-        MDNS.queryService(service, proto);  // Store the number of devices found
-                                            // in n.  将找到的设备数存储在n中
-    if (n == 0) {  // if don't have any devices.  如果没有任何设备
+    int n = MDNS.queryService(service, proto);  // Store the number of devices found
+                                                // in n.  将找到的设备数存储在n中
+    if (n == 0) {                               // if don't have any devices.  如果没有任何设备
         Serial.println("no services found");
     } else {
         Serial.printf("%d service(s) found\n", n);
-        for (int i = 0; i < n;
-             ++i) {  // Print details for each service found. 打印每个找到的设备
+        for (int i = 0; i < n; ++i) {  // Print details for each service found. 打印每个找到的设备
             Serial.printf(" %d: ", i + 1);
-            Serial.print(
-                MDNS.hostname(i));  // output the devies name.  输出设备名称
+            Serial.print(MDNS.hostname(i));  // output the devies name.  输出设备名称
             Serial.print("  ");
-            Serial.print(
-                MDNS.IP(i));  // Output the devices IP Address. 输出设备的IP地址
-            Serial.printf(
-                ":%d\n",
-                MDNS.port(i));  // output the devices port.  输出设备的端口号
+            Serial.print(MDNS.IP(i));  // Output the devices IP Address. 输出设备的IP地址
+            Serial.printf(":%d\n",
+                          MDNS.port(i));  // output the devices port.  输出设备的端口号
         }
     }
     Serial.println();
 }
 
-void setup() {
+void setup()
+{
     M5.begin();                  // Init Atom.  初始化 ATOM
     WiFi.begin(ssid, password);  // Connect wifi and return connection status.
                                  // 连接wifi并返回连接状态
     Serial.print("Connected to ");
-    Serial.println(ssid);  // Output Network name.  输出网络名称
-    while (WiFi.status() !=
-           WL_CONNECTED) {  // If the wifi connection fails.  若wifi未连接成功
-        delay(500);         // delay 0.5s.  延迟0.5s
+    Serial.println(ssid);                    // Output Network name.  输出网络名称
+    while (WiFi.status() != WL_CONNECTED) {  // If the wifi connection fails.  若wifi未连接成功
+        delay(500);                          // delay 0.5s.  延迟0.5s
         Serial.print(".");
     }
     Serial.print("Success!\nIP address: ");
@@ -68,7 +63,8 @@ void setup() {
     }
 }
 
-void loop() {
+void loop()
+{
     browseService("http", "tcp");
     delay(1000);
     browseService("arduino", "tcp");

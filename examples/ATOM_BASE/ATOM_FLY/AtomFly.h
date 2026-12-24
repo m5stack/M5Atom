@@ -45,19 +45,19 @@
 #define MPU6886_ACCEL_CONFIG2 0x1D
 #define MPU6886_FIFO_EN       0x23
 
-//#define G (9.8)
+// #define G (9.8)
 #define RtA     57.324841
 #define AtR     0.0174533
 #define Gyro_Gr 0.0010653
 
 class AtomFly {
-   public:
+public:
     AtomFly(/* args */);
     ~AtomFly();
     void begin(void);
     int initFly(void);
 
-   public:
+public:
     enum Ascale { AFS_2G = 0, AFS_4G, AFS_8G, AFS_16G };
 
     enum Gscale { GFS_250DPS = 0, GFS_500DPS, GFS_1000DPS, GFS_2000DPS };
@@ -83,7 +83,7 @@ class AtomFly {
 
     uint16_t readTOF();
 
-   private:
+private:
     uint8_t _PWMPinMap[4] = {22, 19, 23, 33};
     Adafruit_BMP280 *_bmp;  // use I2C interface
 
@@ -92,10 +92,8 @@ class AtomFly {
     float _last_theta = 0;
     float _last_phi   = 0;
     float _alpha      = 0.5;
-    void I2C_Read_NBytes(uint8_t driver_Addr, uint8_t start_Addr,
-                         uint8_t number_Bytes, uint8_t *read_Buffer);
-    void I2C_Write_NBytes(uint8_t driver_Addr, uint8_t start_Addr,
-                          uint8_t number_Bytes, uint8_t *write_Buffer);
+    void I2C_Read_NBytes(uint8_t driver_Addr, uint8_t start_Addr, uint8_t number_Bytes, uint8_t *read_Buffer);
+    void I2C_Write_NBytes(uint8_t driver_Addr, uint8_t start_Addr, uint8_t number_Bytes, uint8_t *write_Buffer);
     void getGres();
     void getAres();
 

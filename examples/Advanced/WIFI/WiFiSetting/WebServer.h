@@ -28,35 +28,21 @@
 #include <Update.h>
 #include <WiFiUdp.h>
 
-enum HTTPMethod {
-    HTTP_ANY,
-    HTTP_GET,
-    HTTP_POST,
-    HTTP_PUT,
-    HTTP_PATCH,
-    HTTP_DELETE,
-    HTTP_OPTIONS
-};
-enum HTTPUploadStatus {
-    UPLOAD_FILE_START,
-    UPLOAD_FILE_WRITE,
-    UPLOAD_FILE_END,
-    UPLOAD_FILE_ABORTED
-};
+enum HTTPMethod { HTTP_ANY, HTTP_GET, HTTP_POST, HTTP_PUT, HTTP_PATCH, HTTP_DELETE, HTTP_OPTIONS };
+enum HTTPUploadStatus { UPLOAD_FILE_START, UPLOAD_FILE_WRITE, UPLOAD_FILE_END, UPLOAD_FILE_ABORTED };
 enum HTTPClientStatus { HC_NONE, HC_WAIT_READ, HC_WAIT_CLOSE };
 
 #define HTTP_DOWNLOAD_UNIT_SIZE 1460
 #define HTTP_UPLOAD_BUFLEN      2048
 #define HTTP_MAX_DATA_WAIT \
-    1000                         // ms to wait for the client to send the
-                                 // request
-#define HTTP_MAX_POST_WAIT 1000  // ms to wait for POST data to arrive
-#define HTTP_MAX_SEND_WAIT 5000  // ms to wait for data chunk to be ACKed
-#define HTTP_MAX_CLOSE_WAIT \
-    2000  // ms to wait for the client to close the connection
+    1000                          // ms to wait for the client to send the
+                                  // request
+#define HTTP_MAX_POST_WAIT  1000  // ms to wait for POST data to arrive
+#define HTTP_MAX_SEND_WAIT  5000  // ms to wait for data chunk to be ACKed
+#define HTTP_MAX_CLOSE_WAIT 2000  // ms to wait for the client to close the connection
 
-#define CONTENT_LENGTH_UNKNOWN ((size_t)-1)
-#define CONTENT_LENGTH_NOT_SET ((size_t)-2)
+#define CONTENT_LENGTH_UNKNOWN ((size_t) - 1)
+#define CONTENT_LENGTH_NOT_SET ((size_t) - 2)
 
 class WebServer;
 
@@ -77,7 +63,7 @@ class FS;
 }
 
 class WebServer {
-   public:
+public:
     WebServer(IPAddress addr, int port = 80);
     WebServer(int port = 80);
     ~WebServer();
@@ -94,25 +80,27 @@ class WebServer {
     typedef std::function<void(void)> THandlerFunction;
     void on(const String& uri, THandlerFunction handler);
     void on(const String& uri, HTTPMethod method, THandlerFunction fn);
-    void on(const String& uri, HTTPMethod method, THandlerFunction fn,
-            THandlerFunction ufn);
+    void on(const String& uri, HTTPMethod method, THandlerFunction fn, THandlerFunction ufn);
     void addHandler(RequestHandler* handler);
-    void serveStatic(const char* uri, fs::FS& fs, const char* path,
-                     const char* cache_header = NULL);
+    void serveStatic(const char* uri, fs::FS& fs, const char* path, const char* cache_header = NULL);
     void onNotFound(THandlerFunction fn);    // called when handler is not
                                              // assigned
     void onFileUpload(THandlerFunction fn);  // handle file uploads
 
-    String uri() {
+    String uri()
+    {
         return _currentUri;
     }
-    HTTPMethod method() {
+    HTTPMethod method()
+    {
         return _currentMethod;
     }
-    WiFiClient client() {
+    WiFiClient client()
+    {
         return _currentClient;
     }
-    HTTPUpload& upload() {
+    HTTPUpload& upload()
+    {
         return _currentUpload;
     }
 
@@ -121,14 +109,13 @@ class WebServer {
     String argName(int i);     // get request argument name by number
     int args();                // get arguments count
     bool hasArg(String name);  // check if argument exists
-    void collectHeaders(
-        const char* headerKeys[],
-        const size_t headerKeysCount);  // set the request headers to collect
-    String header(String name);         // get request header value by name
-    String header(int i);               // get request header value by number
-    String headerName(int i);           // get request header name by number
-    int headers();                      // get header count
-    bool hasHeader(String name);        // check if header exists
+    void collectHeaders(const char* headerKeys[],
+                        const size_t headerKeysCount);  // set the request headers to collect
+    String header(String name);                         // get request header value by name
+    String header(int i);                               // get request header value by number
+    String headerName(int i);                           // get request header name by number
+    int headers();                                      // get header count
+    bool hasHeader(String name);                        // check if header exists
 
     String hostHeader();  // get request host header if available or empty
                           // String if not
@@ -137,17 +124,14 @@ class WebServer {
     // code - HTTP response code, can be 200 or 404
     // content_type - HTTP content type, like "text/plain" or "image/png"
     // content - actual content body
-    void send(int code, const char* content_type = NULL,
-              const String& content = String(""));
+    void send(int code, const char* content_type = NULL, const String& content = String(""));
     void send(int code, char* content_type, const String& content);
     void send(int code, const String& content_type, const String& content);
     void send_P(int code, PGM_P content_type, PGM_P content);
-    void send_P(int code, PGM_P content_type, PGM_P content,
-                size_t contentLength);
+    void send_P(int code, PGM_P content_type, PGM_P content, size_t contentLength);
 
     void setContentLength(size_t contentLength);
-    void sendHeader(const String& name, const String& value,
-                    bool first = false);
+    void sendHeader(const String& name, const String& value, bool first = false);
     void sendContent(const String& content);
     void sendContent_P(PGM_P content);
     void sendContent_P(PGM_P content, size_t size);
@@ -155,10 +139,10 @@ class WebServer {
     static String urlDecode(const String& text);
 
     template <typename T>
-    size_t streamFile(T& file, const String& contentType) {
+    size_t streamFile(T& file, const String& contentType)
+    {
         setContentLength(file.size());
-        if (String(file.name()).endsWith(".gz") &&
-            contentType != "application/x-gzip" &&
+        if (String(file.name()).endsWith(".gz") && contentType != "application/x-gzip" &&
             contentType != "application/octet-stream") {
             sendHeader("Content-Encoding", "gzip");
         }
@@ -166,7 +150,7 @@ class WebServer {
         return _currentClient.write(file);
     }
 
-   protected:
+protected:
     void _addRequestHandler(RequestHandler* handler);
     void _handleRequest();
     bool _parseRequest(WiFiClient& client);
@@ -176,8 +160,7 @@ class WebServer {
     bool _parseFormUploadAborted();
     void _uploadWriteByte(uint8_t b);
     uint8_t _uploadReadByte(WiFiClient& client);
-    void _prepareHeader(String& response, int code, const char* content_type,
-                        size_t contentLength);
+    void _prepareHeader(String& response, int code, const char* content_type, size_t contentLength);
     bool _collectHeader(const char* headerName, const char* headerValue);
 
     struct RequestArgument {

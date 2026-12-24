@@ -12,14 +12,16 @@ extern const unsigned char chocobo[582120];
 
 ATOMSPK AtomSPK;
 
-void setup() {
+void setup()
+{
     M5.begin(true, false, true);
     AtomSPK.begin();
     M5.dis.drawpix(0, 0x00ff00);
     AtomSPK.playBeep();
 }
 
-void loop() {
+void loop()
+{
     if (M5.Btn.isPressed()) {
         while (1) AtomSPK.playRAW(chocobo, sizeof(chocobo), true, false);
     }

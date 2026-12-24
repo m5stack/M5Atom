@@ -22,20 +22,19 @@ list](https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/atomb
 uint8_t wakeup_cmd       = 0x00;
 uint8_t start_scan_cmd[] = {0x04, 0xE4, 0x04, 0x00, 0xFF, 0x14};
 uint8_t stop_scan_cmd[]  = {0x04, 0xE5, 0x04, 0x00, 0xFF, 0x13};
-uint8_t host_mode_cmd[]  = {0x07, 0xC6, 0x04, 0x08, 0x00,
-                            0x8A, 0x08, 0xFE, 0x95};
+uint8_t host_mode_cmd[]  = {0x07, 0xC6, 0x04, 0x08, 0x00, 0x8A, 0x08, 0xFE, 0x95};
 
 uint8_t ack_cmd[] = {0x04, 0xD0, 0x00, 0x00, 0xFF, 0x2C};
 
 #define TRIG 23
 
-void setup() {
+void setup()
+{
     M5.begin(true, false, true);
-    Serial2.begin(
-        9600, SERIAL_8N1, 22,
-        19);  // Set the baud rate of serial port 2 to 115200,8 data bits, no
-              // parity bits, and 1 stop bit, and set RX to 22 and TX to 19.
-              // 设置串口二的波特率为115200,8位数据位,没有校验位,1位停止位,并设置RX为22,TX为19
+    Serial2.begin(9600, SERIAL_8N1, 22,
+                  19);  // Set the baud rate of serial port 2 to 115200,8 data bits, no
+                        // parity bits, and 1 stop bit, and set RX to 22 and TX to 19.
+                        // 设置串口二的波特率为115200,8位数据位,没有校验位,1位停止位,并设置RX为22,TX为19
     M5.dis.fillpix(0xfff000);  // YELLOW 黄色
     delay(1000);
     Serial2.write(wakeup_cmd);
@@ -43,7 +42,8 @@ void setup() {
     Serial2.write(host_mode_cmd, sizeof(host_mode_cmd));
 }
 
-void loop() {
+void loop()
+{
     M5.update();
     if (M5.Btn.isPressed()) {
         M5.dis.fillpix(0x0000ff);

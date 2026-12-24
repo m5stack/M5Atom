@@ -35,7 +35,8 @@ float Current = 0;
 
 WebServer server(80);
 
-void handleRoot() {
+void handleRoot()
+{
     server.send(200, "text/html", html);
 }
 
@@ -48,16 +49,16 @@ HardwareSerial AtomSerial(2);
 
 bool RelayFlag = false;
 
-String DataCreate() {
+String DataCreate()
+{
     String RelayState = (RelayFlag) ? "on" : "off";
-    String Data = "vol:<mark>" + String(Voltage) + "</mark>V#current:<mark>" +
-                  String(Current) + "</mark>A#power:<mark>" +
-                  String(ActivePower) + "</mark>W#state:<mark>" + RelayState +
-                  "</mark>";
+    String Data       = "vol:<mark>" + String(Voltage) + "</mark>V#current:<mark>" + String(Current) +
+                  "</mark>A#power:<mark>" + String(ActivePower) + "</mark>W#state:<mark>" + RelayState + "</mark>";
     return Data;
 }
 
-void setup() {
+void setup()
+{
     M5.begin(true, false, true);
     M5.dis.drawpix(0, 0xfff000);
     ATOM.Init(AtomSerial, RELAY, RXD);
@@ -67,8 +68,7 @@ void setup() {
     Serial.print("AP PASSWORD: ");
     Serial.println(password);
     Serial.print("IP address: ");
-    Serial.println(
-        WiFi.softAPIP());  // IP address assigned to your ESP  获取ip地址
+    Serial.println(WiFi.softAPIP());  // IP address assigned to your ESP  获取ip地址
     server.on("/", handleRoot);
 
     server.on("/on", []() {
@@ -87,7 +87,8 @@ void setup() {
     Serial.println("HTTP server started");
 }
 
-void loop() {
+void loop()
+{
     ATOM.SerialReadLoop();
     if (ATOM.SerialRead == 1) {
         Voltage     = ATOM.GetVol();

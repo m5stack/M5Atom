@@ -19,16 +19,16 @@ stored in the EEPROM can still be called or modified by the new program.
 #include <M5Atom.h>
 #include <EEPROM.h>
 
-int addr = 0;  // EEPROM Start number of an ADDRESS.  EEPROM地址起始编号
+int addr = 0;    // EEPROM Start number of an ADDRESS.  EEPROM地址起始编号
 #define SIZE 32  // define the size of EEPROM(Byte).  定义EEPROM的大小(字节)
 
-void setup() {
-    M5.begin();                 // Init Atom.  初始化Atom
-    if (!EEPROM.begin(SIZE)) {  // Request storage of SIZE size(success return
-                                // 1).  申请SIZE大小的存储(成功返回1)
-        Serial.println(
-            "\nFailed to initialise EEPROM!");  //串口输出格式化字符串.  Serial
-                                                // output format string
+void setup()
+{
+    M5.begin();                                            // Init Atom.  初始化Atom
+    if (!EEPROM.begin(SIZE)) {                             // Request storage of SIZE size(success return
+                                                           // 1).  申请SIZE大小的存储(成功返回1)
+        Serial.println("\nFailed to initialise EEPROM!");  // 串口输出格式化字符串.  Serial
+                                                           //  output format string
         delay(1000000);
     }
     Serial.println("\nRead data from EEPROM. Values are:");
@@ -40,19 +40,18 @@ void setup() {
     Serial.println("\n\nPress Btn to Write EEPROM");
 }
 
-void loop() {
-    M5.update();  // Check button down state.  检测按键按下状态
+void loop()
+{
+    M5.update();               // Check button down state.  检测按键按下状态
     if (M5.Btn.isPressed()) {  // if the button is Pressed.  如果按键按下
-        Serial.printf("\n%d Bytes datas written on EEPROM.\nValues are:\n",
-                      SIZE);
+        Serial.printf("\n%d Bytes datas written on EEPROM.\nValues are:\n", SIZE);
         for (int i = 0; i < SIZE; i++) {
-            int val = random(
-                256);  // Integer values to be stored in the EEPROM (EEPROM can
-                       // store one byte per memory address, and can only store
-                       // numbers from 0 to 255. Therefore, if you want to use
-                       // EEPROM to store the numeric value read by the analog
-                       // input pin, divide the numeric value by 4.
-            //将要存储于EEPROM的整数数值(EEPROM每一个存储地址可以储存一个字节，只能存储0-255的数.故如果要使用EEPROM存储模拟输入引脚所读取到的数值需要将该数值除以4)
+            int val = random(256);  // Integer values to be stored in the EEPROM (EEPROM can
+                                    // store one byte per memory address, and can only store
+                                    // numbers from 0 to 255. Therefore, if you want to use
+                                    // EEPROM to store the numeric value read by the analog
+                                    // input pin, divide the numeric value by 4.
+            // 将要存储于EEPROM的整数数值(EEPROM每一个存储地址可以储存一个字节，只能存储0-255的数.故如果要使用EEPROM存储模拟输入引脚所读取到的数值需要将该数值除以4)
             EEPROM.write(addr,
                          val);  // Writes the specified data to the specified
                                 // address.  向指定地址写入指定数据

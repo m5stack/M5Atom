@@ -1,18 +1,22 @@
 #include "GPSAnalyse.h"
 
-GPSAnalyse::GPSAnalyse() {
+GPSAnalyse::GPSAnalyse()
+{
     _GPS_Str.clear();
 }
 
-void GPSAnalyse::setSerialPtr(HardwareSerial &serial) {
+void GPSAnalyse::setSerialPtr(HardwareSerial &serial)
+{
     _serial     = &serial;
     _xSemaphore = xSemaphoreCreateMutex();
 }
 
-GPSAnalyse::~GPSAnalyse() {
+GPSAnalyse::~GPSAnalyse()
+{
 }
 
-void GPSAnalyse::run(void *data) {
+void GPSAnalyse::run(void *data)
+{
     GPSReadBuff = (char *)calloc(1024, sizeof(char));
     Serial.println("GPS Task");
     while (1) {
@@ -30,7 +34,8 @@ void GPSAnalyse::run(void *data) {
     }
 }
 
-void GPSAnalyse::upDate() {
+void GPSAnalyse::upDate()
+{
     xSemaphoreTake(_xSemaphore, portMAX_DELAY);
     memcpy(&s_GNRMC, &_s_GNRMC, sizeof(GNRMC_t));
     memcpy(&s_GNGAS, &_s_GNGAS, sizeof(GNGSA_t));
@@ -38,7 +43,8 @@ void GPSAnalyse::upDate() {
     xSemaphoreGive(_xSemaphore);
 }
 
-void GPSAnalyse::AnaGPRMC(String str) {
+void GPSAnalyse::AnaGPRMC(String str)
+{
     str = str.substring(str.indexOf("GNRMC"), str.length());
     if (str.indexOf('*') != -1) {
         int indexsub  = str.indexOf('*');
@@ -76,18 +82,16 @@ void GPSAnalyse::AnaGPRMC(String str) {
     }
 
     {
-        _s_GNRMC.Latitude =
-            _s_GNRMC.pamstr[3].substring(0, 2).toDouble() +
-            _s_GNRMC.pamstr[3].substring(2, 4).toDouble() / 60 +
-            _s_GNRMC.pamstr[3].substring(5, 9).toDouble() / 600000;
+        _s_GNRMC.Latitude = _s_GNRMC.pamstr[3].substring(0, 2).toDouble() +
+                            _s_GNRMC.pamstr[3].substring(2, 4).toDouble() / 60 +
+                            _s_GNRMC.pamstr[3].substring(5, 9).toDouble() / 600000;
     }
     //_s_GNRMC.Latitude        = _s_GNRMC.pamstr[3].toDouble();
     _s_GNRMC.LatitudeMark = _s_GNRMC.pamstr[4].charAt(0);
     {
-        _s_GNRMC.Longitude =
-            _s_GNRMC.pamstr[5].substring(0, 3).toDouble() +
-            _s_GNRMC.pamstr[5].substring(3, 5).toDouble() / 60 +
-            _s_GNRMC.pamstr[5].substring(6, 10).toDouble() / 600000;
+        _s_GNRMC.Longitude = _s_GNRMC.pamstr[5].substring(0, 3).toDouble() +
+                             _s_GNRMC.pamstr[5].substring(3, 5).toDouble() / 60 +
+                             _s_GNRMC.pamstr[5].substring(6, 10).toDouble() / 600000;
     }
     //_s_GNRMC.Longitude       = _s_GNRMC.pamstr[5].toDouble();
     _s_GNRMC.LongitudeMark = _s_GNRMC.pamstr[6].charAt(0);
@@ -99,7 +103,8 @@ void GPSAnalyse::AnaGPRMC(String str) {
     _s_GNRMC.mode          = _s_GNRMC.pamstr[12].charAt(0);
 }
 
-void GPSAnalyse::AnaGNGAS(String str) {
+void GPSAnalyse::AnaGNGAS(String str)
+{
     str = str.substring(str.indexOf("GNGSA"), str.length());
 
     if (str.indexOf('*') != -1) {
@@ -139,7 +144,8 @@ void GPSAnalyse::AnaGNGAS(String str) {
     _s_GNGAS.VDOP = _s_GNGAS.pamstr[17].toFloat();
 }
 
-void GPSAnalyse::AnaGPGSV(String str) {
+void GPSAnalyse::AnaGPGSV(String str)
+{
     // Serial.println(str);
     str = str.substring(str.indexOf("GPGSV"), str.length());
 
@@ -187,29 +193,25 @@ void GPSAnalyse::AnaGPGSV(String str) {
         if ((7 + (i * 4)) > 50) {
             break;
         }
-        _s_GPGSV.Satellite[id].elevation =
-            _s_GPGSV.pamstr[4 + (i * 4) + 1].toInt();
-        _s_GPGSV.Satellite[id].Azimuth =
-            _s_GPGSV.pamstr[4 + (i * 4) + 2].toInt();
+        _s_GPGSV.Satellite[id].elevation = _s_GPGSV.pamstr[4 + (i * 4) + 1].toInt();
+        _s_GPGSV.Satellite[id].Azimuth   = _s_GPGSV.pamstr[4 + (i * 4) + 2].toInt();
         _s_GPGSV.Satellite[id].SNR =
-            (_s_GPGSV.pamstr[4 + (i * 4) + 3].length() == 0)
-                ? -1
-                : _s_GPGSV.pamstr[4 + (i * 4) + 3].toInt();
+            (_s_GPGSV.pamstr[4 + (i * 4) + 3].length() == 0) ? -1 : _s_GPGSV.pamstr[4 + (i * 4) + 3].toInt();
         _s_GPGSV.Satellite[id].flag = true;
     }
 
     if (_s_GPGSV.Number == _s_GPGSV.size) {
         for (size_t i = 0; i < 32; i++) {
             if (_s_GPGSV.Satellite[i].flag == true) {
-                Serial.printf(
-                    "ID %d:%d,%d,%d\n", i, _s_GPGSV.Satellite[i].elevation,
-                    _s_GPGSV.Satellite[i].Azimuth, _s_GPGSV.Satellite[i].SNR);
+                Serial.printf("ID %d:%d,%d,%d\n", i, _s_GPGSV.Satellite[i].elevation, _s_GPGSV.Satellite[i].Azimuth,
+                              _s_GPGSV.Satellite[i].SNR);
             }
         }
     }
 }
 
-void GPSAnalyse::Analyse() {
+void GPSAnalyse::Analyse()
+{
     while (_GPS_Str.indexOf('\r') != -1) {
         int index  = _GPS_Str.indexOf('\r');
         String str = _GPS_Str.substring(0, index);

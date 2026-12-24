@@ -23,16 +23,15 @@ wirelessly. OTA 准备好后重启Arduino客户端在工具->端口->网络端�
 const char* ssid     = "M5wifi";
 const char* password = "2134123";
 
-void setup() {
-    M5.begin(true, false, true);  // Init Atom(Initialize serial port, LED).
-                                  // 初始化 ATOM(初始化串口、LED)
-    M5.dis.fillpix(
-        0x00ff00);  // Light LED with the specified RGB color F00000(Atom-Matrix
-                    // has only one light).  以指定RGB颜色00ff00点亮所有LED
-    WiFi.begin(ssid, password);  // Connect wifi and return connection status.
-                                 // 连接wifi并返回连接状态
-    while (WiFi.status() !=
-           WL_CONNECTED) {  // If the wifi connection fails.  若wifi未连接成功
+void setup()
+{
+    M5.begin(true, false, true);             // Init Atom(Initialize serial port, LED).
+                                             // 初始化 ATOM(初始化串口、LED)
+    M5.dis.fillpix(0x00ff00);                // Light LED with the specified RGB color F00000(Atom-Matrix
+                                             // has only one light).  以指定RGB颜色00ff00点亮所有LED
+    WiFi.begin(ssid, password);              // Connect wifi and return connection status.
+                                             // 连接wifi并返回连接状态
+    while (WiFi.status() != WL_CONNECTED) {  // If the wifi connection fails.  若wifi未连接成功
         delay(1000);
         Serial.print(".");
     }
@@ -42,16 +41,16 @@ void setup() {
     Serial.print("IP address: ");
     Serial.println(WiFi.localIP());  // Output IP Address.  输出IP地址
 
-    ArduinoOTA.setHostname(
-        "M5Atom");  // Set the network port name.  设置网络端口名称
+    ArduinoOTA.setHostname("M5Atom");  // Set the network port name.  设置网络端口名称
     ArduinoOTA.setPassword("666666");  // Set the network port connection
                                        // password.  设置网络端口连接的密码
-    ArduinoOTA.begin();            // Initialize the OTA.  初始化OTA
-    Serial.println("OTA ready!");  // Serial port output format string.
-                                   // 串口输出格式化字符串
+    ArduinoOTA.begin();                // Initialize the OTA.  初始化OTA
+    Serial.println("OTA ready!");      // Serial port output format string.
+                                       // 串口输出格式化字符串
 }
 
-void loop() {
+void loop()
+{
     ArduinoOTA.handle();  // Continuously check for update requests.
                           // 持续检测是否有更新请求
     M5.update();

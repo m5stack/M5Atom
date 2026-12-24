@@ -12,7 +12,8 @@
 */
 #include <M5Atom.h>
 
-void setup() {
+void setup()
+{
     M5.begin();  // Init M5Atom.  初始化 M5Atom
     // Serial2.begin(unsigned long baud, uint32_t config, int8_t rxPin, int8_t
     // txPin, bool invert)
@@ -20,13 +21,12 @@ void setup() {
                   32);  // Init serial port 2.  初始化串口2
 }
 
-void loop() {
-    if (Serial
-            .available()) {  // If the serial port reads data.  如果串口读到数据
+void loop()
+{
+    if (Serial.available()) {    // If the serial port reads data.  如果串口读到数据
         int ch = Serial.read();  // Copy the data read from the serial port to
                                  // the CH.  把串口读取到的数据复制给ch
-        Serial2.write(
-            ch);  // Serial port 2 Outputs the CH content.  串口2输出ch的内容
+        Serial2.write(ch);       // Serial port 2 Outputs the CH content.  串口2输出ch的内容
     }
 
     if (Serial2.available()) {

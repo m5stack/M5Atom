@@ -35,7 +35,8 @@ AudioFileSourceID3 *id3;
 
 // Called when there's a warning or error (like a buffer underflow or decode
 // hiccup).  在出现警告或错误（如缓冲区下溢或解码打嗝）时调用
-void StatusCallback(void *cbData, int code, const char *string) {
+void StatusCallback(void *cbData, int code, const char *string)
+{
     const char *ptr = reinterpret_cast<const char *>(cbData);
     // Note that the string may be in PROGMEM, so copy it to RAM for printf.
     // 请注意，该字符串可能在 PROGMEM 中，因此将其复制到 RAM 以供 printf 使用
@@ -46,8 +47,8 @@ void StatusCallback(void *cbData, int code, const char *string) {
     Serial.flush();
 }
 
-void MDCallback(void *cbData, const char *type, bool isUnicode,
-                const char *string) {
+void MDCallback(void *cbData, const char *type, bool isUnicode, const char *string)
+{
     (void)cbData;
     Serial.printf("ID3 callback for: %s = '", type);
 
@@ -66,7 +67,8 @@ void MDCallback(void *cbData, const char *type, bool isUnicode,
     Serial.flush();
 }
 
-void setup() {
+void setup()
+{
     M5.begin(true, false, true);
     SPI.begin(SCK, MISO, MOSI, -1);
     if (!SD.begin(-1, SPI, 40000000)) {
@@ -85,7 +87,8 @@ void setup() {
     mp3->begin(id3, out);
 }
 
-void loop() {
+void loop()
+{
     if (mp3->isRunning()) {
         if (!mp3->loop()) mp3->stop();
     } else {

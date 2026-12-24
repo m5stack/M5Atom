@@ -28,7 +28,8 @@ int speed = 0;
 
 StepperDriver ss(motor_steps, step_divisition, en_pin, dir_pin, step_pin);
 
-void setup() {
+void setup()
+{
     M5.begin(true, false, true);
     ss.setSpeed(0);  // Sets the speed in revs per minute.  设置转速(转/分)
     ss.powerEnable(true);
@@ -36,10 +37,11 @@ void setup() {
     delay(1600);
 }
 
-void loop() {
+void loop()
+{
     if (M5.Btn.wasPressed()) {
         ss.setSpeed(300);
-        ss.step(5000);  // Set the motor steps_to_move steps. 设置电机移动步长。
+        ss.step(5000);   // Set the motor steps_to_move steps. 设置电机移动步长。
         ss.step(-5000);  // If the number is negative, the motor moves in the
                          // reverse direction.如果数字是负数，电机反方向运动。
     }

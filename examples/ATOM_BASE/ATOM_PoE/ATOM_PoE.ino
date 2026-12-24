@@ -47,7 +47,8 @@ IPAddress ip(192, 168, 1, 177);
 // (port 80 is default for HTTP):  （HTTP 的默认端口为 80）：
 EthernetServer server(80);
 
-void setup() {
+void setup()
+{
     FastLED.addLeds<NEOPIXEL, DATA_PIN1>(leds,
                                          NUM_LEDS);  // RGB ordering is assumed
     FastLED.addLeds<NEOPIXEL, DATA_PIN2>(leds,
@@ -73,7 +74,8 @@ void setup() {
     Serial.println(Ethernet.localIP());
 }
 
-void loop() {
+void loop()
+{
     // listen for incoming clients
     EthernetClient client = server.available();
     if (client) {
@@ -88,8 +90,7 @@ void loop() {
                 // blank, the http request has ended,  字符）且该行为空，则 http
                 // 请求已结束， so you can send a reply  所以你可以发送回复
                 if (c.indexOf("color?=") != -1) {
-                    c = c.substring(c.indexOf("color?=") + 7,
-                                    c.indexOf(" HTTP/1.1"));
+                    c = c.substring(c.indexOf("color?=") + 7, c.indexOf(" HTTP/1.1"));
                     Serial.println(c);
                     client.println("HTTP/1.1 200 OK");
                     fill_solid(leds, NUM_LEDS, CRGB(c.toInt()));
@@ -99,10 +100,9 @@ void loop() {
                     // 响应头
                     client.println("HTTP/1.1 200 OK");
                     client.println("Content-Type: text/html");
-                    client.println(
-                        "Connection: close");  // the connection will be closed
-                                               // after completion of the
-                                               // response. 响应完成后连接将关闭
+                    client.println("Connection: close");  // the connection will be closed
+                                                          // after completion of the
+                                                          // response. 响应完成后连接将关闭
                     client.println();
                     client.println(MAIN_page);
                 }

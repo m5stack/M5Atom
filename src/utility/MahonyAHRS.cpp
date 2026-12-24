@@ -17,7 +17,7 @@
 #include "MahonyAHRS.h"
 #include <math.h>
 #include <Arduino.h>
-//#include <M5StickC.h>
+// #include <M5StickC.h>
 
 //---------------------------------------------------------------------------------------------------
 // Definitions
@@ -26,17 +26,15 @@
 #define twoKpDef   (2.0f * 1.0f)  // 2 * proportional gain
 #define twoKiDef   (2.0f * 0.0f)  // 2 * integral gain
 
-//#define twoKiDef	(0.0f * 0.0f)
+// #define twoKiDef	(0.0f * 0.0f)
 
 //---------------------------------------------------------------------------------------------------
 // Variable definitions
 
 volatile float twoKp = twoKpDef;  // 2 * proportional gain (Kp)
 volatile float twoKi = twoKiDef;  // 2 * integral gain (Ki)
-volatile float
-    q0 = 1.0,
-    q1 = 0.0, q2 = 0.0,
-    q3 = 0.0;  // quaternion of sensor frame relative to auxiliary frame
+volatile float q0 = 1.0, q1 = 0.0, q2 = 0.0,
+               q3          = 0.0;  // quaternion of sensor frame relative to auxiliary frame
 volatile float integralFBx = 0.0f, integralFBy = 0.0f,
                integralFBz = 0.0f;  // integral error terms scaled by Ki
 
@@ -51,8 +49,8 @@ volatile float integralFBx = 0.0f, integralFBy = 0.0f,
 //---------------------------------------------------------------------------------------------------
 // AHRS algorithm update
 
-void MahonyAHRSupdate(float gx, float gy, float gz, float ax, float ay,
-                      float az, float mx, float my, float mz) {
+void MahonyAHRSupdate(float gx, float gy, float gz, float ax, float ay, float az, float mx, float my, float mz)
+{
     float recipNorm;
     float q0q0, q0q1, q0q2, q0q3, q1q1, q1q2, q1q3, q2q2, q2q3, q3q3;
     float hx, hy, bx, bz;
@@ -95,13 +93,10 @@ void MahonyAHRSupdate(float gx, float gy, float gz, float ax, float ay,
         q3q3 = q3 * q3;
 
         // Reference direction of Earth's magnetic field
-        hx = 2.0f * (mx * (0.5f - q2q2 - q3q3) + my * (q1q2 - q0q3) +
-                     mz * (q1q3 + q0q2));
-        hy = 2.0f * (mx * (q1q2 + q0q3) + my * (0.5f - q1q1 - q3q3) +
-                     mz * (q2q3 - q0q1));
+        hx = 2.0f * (mx * (0.5f - q2q2 - q3q3) + my * (q1q2 - q0q3) + mz * (q1q3 + q0q2));
+        hy = 2.0f * (mx * (q1q2 + q0q3) + my * (0.5f - q1q1 - q3q3) + mz * (q2q3 - q0q1));
         bx = sqrt(hx * hx + hy * hy);
-        bz = 2.0f * (mx * (q1q3 - q0q2) + my * (q2q3 + q0q1) +
-                     mz * (0.5f - q1q1 - q2q2));
+        bz = 2.0f * (mx * (q1q3 - q0q2) + my * (q2q3 + q0q1) + mz * (0.5f - q1q1 - q2q2));
 
         // Estimated direction of gravity and magnetic field
         halfvx = q1q3 - q0q2;
@@ -119,8 +114,7 @@ void MahonyAHRSupdate(float gx, float gy, float gz, float ax, float ay,
 
         // Compute and apply integral feedback if enabled
         if (twoKi > 0.0f) {
-            integralFBx += twoKi * halfex *
-                           (1.0f / sampleFreq);  // integral error scaled by Ki
+            integralFBx += twoKi * halfex * (1.0f / sampleFreq);  // integral error scaled by Ki
             integralFBy += twoKi * halfey * (1.0f / sampleFreq);
             integralFBz += twoKi * halfez * (1.0f / sampleFreq);
             gx += integralFBx;  // apply integral feedback
@@ -161,8 +155,9 @@ void MahonyAHRSupdate(float gx, float gy, float gz, float ax, float ay,
 //---------------------------------------------------------------------------------------------------
 // IMU algorithm update
 
-void MahonyAHRSupdateIMU(float gx, float gy, float gz, float ax, float ay,
-                         float az, float *pitch, float *roll, float *yaw) {
+void MahonyAHRSupdateIMU(float gx, float gy, float gz, float ax, float ay, float az, float *pitch, float *roll,
+                         float *yaw)
+{
     float recipNorm;
     float halfvx, halfvy, halfvz;
     float halfex, halfey, halfez;
@@ -191,8 +186,7 @@ void MahonyAHRSupdateIMU(float gx, float gy, float gz, float ax, float ay,
 
         // Compute and apply integral feedback if enabled
         if (twoKi > 0.0f) {
-            integralFBx += twoKi * halfex *
-                           (1.0f / sampleFreq);  // integral error scaled by Ki
+            integralFBx += twoKi * halfex * (1.0f / sampleFreq);  // integral error scaled by Ki
             integralFBy += twoKi * halfey * (1.0f / sampleFreq);
             integralFBz += twoKi * halfez * (1.0f / sampleFreq);
             gx += integralFBx;  // apply integral feedback
@@ -231,9 +225,9 @@ void MahonyAHRSupdateIMU(float gx, float gy, float gz, float ax, float ay,
 
     *pitch = asin(-2 * q1 * q3 + 2 * q0 * q2);  // pitch
     *roll  = atan2(2 * q2 * q3 + 2 * q0 * q1,
-                  -2 * q1 * q1 - 2 * q2 * q2 + 1);  // roll
+                   -2 * q1 * q1 - 2 * q2 * q2 + 1);  // roll
     *yaw   = atan2(2 * (q1 * q2 + q0 * q3),
-                 q0 * q0 + q1 * q1 - q2 * q2 - q3 * q3);  // yaw
+                   q0 * q0 + q1 * q1 - q2 * q2 - q3 * q3);  // yaw
 
     *pitch *= RAD_TO_DEG;
     *yaw *= RAD_TO_DEG;
@@ -250,7 +244,8 @@ void MahonyAHRSupdateIMU(float gx, float gy, float gz, float ax, float ay,
 // Fast inverse square-root
 // See: http://en.wikipedia.org/wiki/Fast_inverse_square_root
 
-float invSqrt(float x) {
+float invSqrt(float x)
+{
     float halfx = 0.5f * x;
     float y     = x;
 #pragma GCC diagnostic ignored "-Wstrict-aliasing"

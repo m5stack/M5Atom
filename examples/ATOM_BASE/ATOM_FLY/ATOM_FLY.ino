@@ -22,7 +22,8 @@ CRGB HSVtoRGB(uint16_t h, uint16_t s, uint16_t v);
 double pitch, roll;
 double Calibrationbuff[3];
 double r_rand = 180 / PI;
-void setup() {
+void setup()
+{
     M5.begin(true, false, true);
 
     Calibrationbuff[0] = 0;
@@ -60,8 +61,7 @@ void setup() {
     Calibrationbuff[0] = Calibrationbuff[0] / 36;
     Calibrationbuff[1] = Calibrationbuff[1] / 36;
 
-    Serial.printf("Calibration:%.2f,%.2f\n", Calibrationbuff[0],
-                  Calibrationbuff[1]);
+    Serial.printf("Calibration:%.2f,%.2f\n", Calibrationbuff[0], Calibrationbuff[1]);
 
     led = HSVtoRGB(0, 0, 100);
     M5.dis.drawpix(0, led);
@@ -69,7 +69,8 @@ void setup() {
 
 uint8_t mode   = 0;
 uint16_t count = 0;
-void loop() {
+void loop()
+{
     uint16_t tofData = fly.readTOF();
     tofData          = (tofData > 500) ? 500 : tofData;
 
@@ -145,7 +146,8 @@ void loop() {
 
 // R,G,B from 0-255, H from 0-360, S,V from 0-100
 
-CRGB HSVtoRGB(uint16_t h, uint16_t s, uint16_t v) {
+CRGB HSVtoRGB(uint16_t h, uint16_t s, uint16_t v)
+{
     CRGB ReRGB(0, 0, 0);
     int i;
     float RGB_min, RGB_max;

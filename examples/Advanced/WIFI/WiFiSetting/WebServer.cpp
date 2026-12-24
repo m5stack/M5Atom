@@ -28,7 +28,7 @@
 #include "FS.h"
 #include "detail/RequestHandlersImpl.h"
 
-//#define DEBUG_ESP_HTTP_SERVER
+// #define DEBUG_ESP_HTTP_SERVER
 #ifdef DEBUG_ESP_PORT
 #define DEBUG_OUTPUT DEBUG_ESP_PORT
 #else
@@ -51,7 +51,8 @@ WebServer::WebServer(IPAddress addr, int port)
       _headerKeysCount(0),
       _currentHeaders(0),
       _contentLength(0),
-      _chunked(false) {
+      _chunked(false)
+{
 }
 
 WebServer::WebServer(int port)
@@ -68,10 +69,12 @@ WebServer::WebServer(int port)
       _headerKeysCount(0),
       _currentHeaders(0),
       _contentLength(0),
-      _chunked(false) {
+      _chunked(false)
+{
 }
 
-WebServer::~WebServer() {
+WebServer::~WebServer()
+{
     if (_currentHeaders) delete[] _currentHeaders;
     _headerKeysCount        = 0;
     RequestHandler* handler = _firstHandler;
@@ -83,13 +86,15 @@ WebServer::~WebServer() {
     close();
 }
 
-void WebServer::begin() {
+void WebServer::begin()
+{
     _currentStatus = HC_NONE;
     _server.begin();
     if (!_headerKeysCount) collectHeaders(0, 0);
 }
 
-bool WebServer::authenticate(const char* username, const char* password) {
+bool WebServer::authenticate(const char* username, const char* password)
+{
     if (hasHeader(AUTHORIZATION_HEADER)) {
         String authReq = header(AUTHORIZATION_HEADER);
         if (authReq.startsWith("Basic")) {
@@ -101,16 +106,14 @@ bool WebServer::authenticate(const char* username, const char* password) {
                 authReq = String();
                 return false;
             }
-            char* encoded =
-                new char[base64_encode_expected_len(toencodeLen) + 1];
+            char* encoded = new char[base64_encode_expected_len(toencodeLen) + 1];
             if (encoded == NULL) {
                 authReq = String();
                 delete[] toencode;
                 return false;
             }
             sprintf(toencode, "%s:%s", username, password);
-            if (base64_encode_chars(toencode, toencodeLen, encoded) > 0 &&
-                authReq.equals(encoded)) {
+            if (base64_encode_chars(toencode, toencodeLen, encoded) > 0 && authReq.equals(encoded)) {
                 authReq = String();
                 delete[] toencode;
                 delete[] encoded;
@@ -124,31 +127,35 @@ bool WebServer::authenticate(const char* username, const char* password) {
     return false;
 }
 
-void WebServer::requestAuthentication() {
+void WebServer::requestAuthentication()
+{
     sendHeader("WWW-Authenticate", "Basic realm=\"Login Required\"");
     send(401);
 }
 
-void WebServer::on(const String& uri, WebServer::THandlerFunction handler) {
+void WebServer::on(const String& uri, WebServer::THandlerFunction handler)
+{
     on(uri, HTTP_ANY, handler);
 }
 
-void WebServer::on(const String& uri, HTTPMethod method,
-                   WebServer::THandlerFunction fn) {
+void WebServer::on(const String& uri, HTTPMethod method, WebServer::THandlerFunction fn)
+{
     on(uri, method, fn, _fileUploadHandler);
 }
 
-void WebServer::on(const String& uri, HTTPMethod method,
-                   WebServer::THandlerFunction fn,
-                   WebServer::THandlerFunction ufn) {
+void WebServer::on(const String& uri, HTTPMethod method, WebServer::THandlerFunction fn,
+                   WebServer::THandlerFunction ufn)
+{
     _addRequestHandler(new FunctionRequestHandler(fn, ufn, uri, method));
 }
 
-void WebServer::addHandler(RequestHandler* handler) {
+void WebServer::addHandler(RequestHandler* handler)
+{
     _addRequestHandler(handler);
 }
 
-void WebServer::_addRequestHandler(RequestHandler* handler) {
+void WebServer::_addRequestHandler(RequestHandler* handler)
+{
     if (!_lastHandler) {
         _firstHandler = handler;
         _lastHandler  = handler;
@@ -158,12 +165,13 @@ void WebServer::_addRequestHandler(RequestHandler* handler) {
     }
 }
 
-void WebServer::serveStatic(const char* uri, FS& fs, const char* path,
-                            const char* cache_header) {
+void WebServer::serveStatic(const char* uri, FS& fs, const char* path, const char* cache_header)
+{
     _addRequestHandler(new StaticRequestHandler(fs, path, uri, cache_header));
 }
 
-void WebServer::handleClient() {
+void WebServer::handleClient()
+{
     if (_currentStatus == HC_NONE) {
         WiFiClient client = _server.available();
         if (!client) {
@@ -227,16 +235,18 @@ void WebServer::handleClient() {
     }
 }
 
-void WebServer::close() {
+void WebServer::close()
+{
     _server.end();
 }
 
-void WebServer::stop() {
+void WebServer::stop()
+{
     close();
 }
 
-void WebServer::sendHeader(const String& name, const String& value,
-                           bool first) {
+void WebServer::sendHeader(const String& name, const String& value, bool first)
+{
     String headerLine = name;
     headerLine += ": ";
     headerLine += value;
@@ -249,12 +259,13 @@ void WebServer::sendHeader(const String& name, const String& value,
     }
 }
 
-void WebServer::setContentLength(size_t contentLength) {
+void WebServer::setContentLength(size_t contentLength)
+{
     _contentLength = contentLength;
 }
 
-void WebServer::_prepareHeader(String& response, int code,
-                               const char* content_type, size_t contentLength) {
+void WebServer::_prepareHeader(String& response, int code, const char* content_type, size_t contentLength)
+{
     response = "HTTP/1." + String(_currentVersion) + " ";
     response += String(code);
     response += " ";
@@ -268,8 +279,7 @@ void WebServer::_prepareHeader(String& response, int code,
         sendHeader("Content-Length", String(contentLength));
     } else if (_contentLength != CONTENT_LENGTH_UNKNOWN) {
         sendHeader("Content-Length", String(_contentLength));
-    } else if (_contentLength == CONTENT_LENGTH_UNKNOWN &&
-               _currentVersion) {  // HTTP/1.1 or above client
+    } else if (_contentLength == CONTENT_LENGTH_UNKNOWN && _currentVersion) {  // HTTP/1.1 or above client
         // let's do chunked
         _chunked = true;
         sendHeader("Accept-Ranges", "none");
@@ -282,8 +292,8 @@ void WebServer::_prepareHeader(String& response, int code,
     _responseHeaders = String();
 }
 
-void WebServer::send(int code, const char* content_type,
-                     const String& content) {
+void WebServer::send(int code, const char* content_type, const String& content)
+{
     String header;
     // Can we asume the following?
     // if(code == 200 && content.length() == 0 && _contentLength ==
@@ -294,7 +304,8 @@ void WebServer::send(int code, const char* content_type,
     if (content.length()) sendContent(content);
 }
 
-void WebServer::send_P(int code, PGM_P content_type, PGM_P content) {
+void WebServer::send_P(int code, PGM_P content_type, PGM_P content)
+{
     size_t contentLength = 0;
 
     if (content != NULL) {
@@ -309,8 +320,8 @@ void WebServer::send_P(int code, PGM_P content_type, PGM_P content) {
     sendContent_P(content);
 }
 
-void WebServer::send_P(int code, PGM_P content_type, PGM_P content,
-                       size_t contentLength) {
+void WebServer::send_P(int code, PGM_P content_type, PGM_P content, size_t contentLength)
+{
     String header;
     char type[64];
     memccpy_P((void*)type, (PGM_VOID_P)content_type, 0, sizeof(type));
@@ -319,16 +330,18 @@ void WebServer::send_P(int code, PGM_P content_type, PGM_P content,
     sendContent_P(content, contentLength);
 }
 
-void WebServer::send(int code, char* content_type, const String& content) {
+void WebServer::send(int code, char* content_type, const String& content)
+{
     send(code, (const char*)content_type, content);
 }
 
-void WebServer::send(int code, const String& content_type,
-                     const String& content) {
+void WebServer::send(int code, const String& content_type, const String& content)
+{
     send(code, (const char*)content_type.c_str(), content);
 }
 
-void WebServer::sendContent(const String& content) {
+void WebServer::sendContent(const String& content)
+{
     const char* footer = "\r\n";
     size_t len         = content.length();
     if (_chunked) {
@@ -345,11 +358,13 @@ void WebServer::sendContent(const String& content) {
     }
 }
 
-void WebServer::sendContent_P(PGM_P content) {
+void WebServer::sendContent_P(PGM_P content)
+{
     sendContent_P(content, strlen_P(content));
 }
 
-void WebServer::sendContent_P(PGM_P content, size_t size) {
+void WebServer::sendContent_P(PGM_P content, size_t size)
+{
     const char* footer = "\r\n";
     if (_chunked) {
         char* chunkSize = (char*)malloc(11);
@@ -365,44 +380,49 @@ void WebServer::sendContent_P(PGM_P content, size_t size) {
     }
 }
 
-String WebServer::arg(String name) {
+String WebServer::arg(String name)
+{
     for (int i = 0; i < _currentArgCount; ++i) {
         if (_currentArgs[i].key == name) return _currentArgs[i].value;
     }
     return String();
 }
 
-String WebServer::arg(int i) {
+String WebServer::arg(int i)
+{
     if (i < _currentArgCount) return _currentArgs[i].value;
     return String();
 }
 
-String WebServer::argName(int i) {
+String WebServer::argName(int i)
+{
     if (i < _currentArgCount) return _currentArgs[i].key;
     return String();
 }
 
-int WebServer::args() {
+int WebServer::args()
+{
     return _currentArgCount;
 }
 
-bool WebServer::hasArg(String name) {
+bool WebServer::hasArg(String name)
+{
     for (int i = 0; i < _currentArgCount; ++i) {
         if (_currentArgs[i].key == name) return true;
     }
     return false;
 }
 
-String WebServer::header(String name) {
+String WebServer::header(String name)
+{
     for (int i = 0; i < _headerKeysCount; ++i) {
-        if (_currentHeaders[i].key.equalsIgnoreCase(name))
-            return _currentHeaders[i].value;
+        if (_currentHeaders[i].key.equalsIgnoreCase(name)) return _currentHeaders[i].value;
     }
     return String();
 }
 
-void WebServer::collectHeaders(const char* headerKeys[],
-                               const size_t headerKeysCount) {
+void WebServer::collectHeaders(const char* headerKeys[], const size_t headerKeysCount)
+{
     _headerKeysCount = headerKeysCount + 1;
     if (_currentHeaders) delete[] _currentHeaders;
     _currentHeaders        = new RequestArgument[_headerKeysCount];
@@ -412,42 +432,48 @@ void WebServer::collectHeaders(const char* headerKeys[],
     }
 }
 
-String WebServer::header(int i) {
+String WebServer::header(int i)
+{
     if (i < _headerKeysCount) return _currentHeaders[i].value;
     return String();
 }
 
-String WebServer::headerName(int i) {
+String WebServer::headerName(int i)
+{
     if (i < _headerKeysCount) return _currentHeaders[i].key;
     return String();
 }
 
-int WebServer::headers() {
+int WebServer::headers()
+{
     return _headerKeysCount;
 }
 
-bool WebServer::hasHeader(String name) {
+bool WebServer::hasHeader(String name)
+{
     for (int i = 0; i < _headerKeysCount; ++i) {
-        if ((_currentHeaders[i].key.equalsIgnoreCase(name)) &&
-            (_currentHeaders[i].value.length() > 0))
-            return true;
+        if ((_currentHeaders[i].key.equalsIgnoreCase(name)) && (_currentHeaders[i].value.length() > 0)) return true;
     }
     return false;
 }
 
-String WebServer::hostHeader() {
+String WebServer::hostHeader()
+{
     return _hostHeader;
 }
 
-void WebServer::onFileUpload(THandlerFunction fn) {
+void WebServer::onFileUpload(THandlerFunction fn)
+{
     _fileUploadHandler = fn;
 }
 
-void WebServer::onNotFound(THandlerFunction fn) {
+void WebServer::onNotFound(THandlerFunction fn)
+{
     _notFoundHandler = fn;
 }
 
-void WebServer::_handleRequest() {
+void WebServer::_handleRequest()
+{
     bool handled = false;
     if (!_currentHandler) {
 #ifdef DEBUG_ESP_HTTP_SERVER
@@ -473,7 +499,8 @@ void WebServer::_handleRequest() {
     _currentUri = String();
 }
 
-String WebServer::_responseCodeToString(int code) {
+String WebServer::_responseCodeToString(int code)
+{
     switch (code) {
         case 100:
             return F("Continue");

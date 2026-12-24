@@ -7,7 +7,8 @@
 
 static char tag[] = "Task";
 
-Task::Task(std::string taskName, uint16_t taskSize, uint8_t priority) {
+Task::Task(std::string taskName, uint16_t taskSize, uint8_t priority)
+{
     m_handle   = nullptr;
     m_taskdata = nullptr;
     m_taskname = taskName;
@@ -16,10 +17,12 @@ Task::Task(std::string taskName, uint16_t taskSize, uint8_t priority) {
     m_coreid   = tskNO_AFFINITY;
 }
 
-Task::~Task() {
+Task::~Task()
+{
 }
 
-void Task::runTask(void* pTaskInstance) {
+void Task::runTask(void* pTaskInstance)
+{
     Task* pTask = (Task*)pTaskInstance;
     ESP_LOGD(tag, ">> Task %s run", pTask->m_taskname.c_str());
     pTask->run(pTask->m_taskdata);
@@ -27,16 +30,17 @@ void Task::runTask(void* pTaskInstance) {
     pTask->stop();
 }
 
-void Task::start(void* taskData) {
+void Task::start(void* taskData)
+{
     if (m_handle != nullptr) {
         ESP_LOGD(tag, "[] Task %s is already running", m_taskname.c_str());
     }
     m_taskdata = taskData;
-    ::xTaskCreatePinnedToCore(&runTask, m_taskname.c_str(), m_tasksize, this,
-                              m_priority, &m_handle, m_coreid);
+    ::xTaskCreatePinnedToCore(&runTask, m_taskname.c_str(), m_tasksize, this, m_priority, &m_handle, m_coreid);
 }
 
-void Task::stop() {
+void Task::stop()
+{
     if (m_handle == nullptr) {
         return;
     }
@@ -45,22 +49,27 @@ void Task::stop() {
     ::vTaskDelete(handleTemp);
 }
 
-void Task::delay(int ms) {
+void Task::delay(int ms)
+{
     ::vTaskDelay(ms / portTICK_PERIOD_MS);
 }
 
-void Task::setTaskSize(uint16_t size) {
+void Task::setTaskSize(uint16_t size)
+{
     m_tasksize = size;
 }
 
-void Task::setTaskPriority(uint8_t priority) {
+void Task::setTaskPriority(uint8_t priority)
+{
     m_priority = priority;
 }
 
-void Task::setTaskName(std::string name) {
+void Task::setTaskName(std::string name)
+{
     m_taskname = name;
 }
 
-void Task::setCore(BaseType_t coreID) {
+void Task::setCore(BaseType_t coreID)
+{
     m_coreid = coreID;
 }

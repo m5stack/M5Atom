@@ -16,14 +16,16 @@
 
 #include <M5Atom.h>
 
-void setup() {
+void setup()
+{
     M5.begin(true, false, true);
     // Serial2.begin(unsigned long baud, uint32_t config, int8_t rxPin, int8_t
     // txPin, bool invert)
     Serial2.begin(115200, SERIAL_8N1, 22, 19);
 }
 
-void loop() {
+void loop()
+{
     if (M5.Btn.wasPressed()) {        // Press the button to send a
                                       // message.按下按键发送信息
         M5.dis.drawpix(0, 0xff00ff);  // Set the light to purple. 设置灯为紫色

@@ -20,7 +20,8 @@ const char* ssid     = "Explore-F";
 const char* password = "xingchentansuo123";
 const char* token    = "";
 
-void setup() {
+void setup()
+{
     M5.begin();                       // Initialize M5Stack
     if (setupWifi(ssid, password)) {  // Connect to wifi.  连接到wifi
         Serial.printf("Success connecting to %s\n", ssid);
@@ -29,7 +30,8 @@ void setup() {
     }
 }
 
-void loop() {
+void loop()
+{
     // Save the data 20 to the top of the testData topic queue.  保存数据20至
     // testData 队列首位
     setData(token, "testData", 20);

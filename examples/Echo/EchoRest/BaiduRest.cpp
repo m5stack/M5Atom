@@ -1,12 +1,15 @@
 #include "BaiduRest.h"
 
-BaiduRest::BaiduRest(/* args */) {
+BaiduRest::BaiduRest(/* args */)
+{
 }
 
-BaiduRest::~BaiduRest() {
+BaiduRest::~BaiduRest()
+{
 }
 
-int BaiduRest::gettoken(void) {
+int BaiduRest::gettoken(void)
+{
     HTTPClient gettoken;
 
     String apiurl = "http://";
@@ -16,9 +19,8 @@ int BaiduRest::gettoken(void) {
 
     char strbuff[128];
     int64_t chipid = ESP.getEfuseMac();
-    sprintf(strbuff, "{\"mac\":\"%02X:%02X:%02X:%02X:%02X:%02X\"}",
-            (uint8_t)(chipid >> 0) & 0xff, (uint8_t)(chipid >> 8) & 0xff,
-            (uint8_t)(chipid >> 16) & 0xff, (uint8_t)(chipid >> 24) & 0xff,
+    sprintf(strbuff, "{\"mac\":\"%02X:%02X:%02X:%02X:%02X:%02X\"}", (uint8_t)(chipid >> 0) & 0xff,
+            (uint8_t)(chipid >> 8) & 0xff, (uint8_t)(chipid >> 16) & 0xff, (uint8_t)(chipid >> 24) & 0xff,
             (uint8_t)(chipid >> 32) & 0xff, (uint8_t)(chipid >> 40) & 0xff);
 
     // Serial.printf("Size:%d\r\n",strlen(strbuff));
@@ -40,11 +42,13 @@ int BaiduRest::gettoken(void) {
     }
 }
 
-void BaiduRest::settoken(String token_str) {
+void BaiduRest::settoken(String token_str)
+{
     api_token_str = token_str;
 }
 
-String BaiduRest::Str2UrlEncode(String str) {
+String BaiduRest::Str2UrlEncode(String str)
+{
     String strout = "";
     size_t length = str.length();
 
@@ -68,8 +72,8 @@ String BaiduRest::Str2UrlEncode(String str) {
     return strout;
 }
 
-int BaiduRest::Pcm2String(uint8_t* pcm_buff, uint32_t pcm_lan, String dev_pid,
-                          String* results_str) {
+int BaiduRest::Pcm2String(uint8_t* pcm_buff, uint32_t pcm_lan, String dev_pid, String* results_str)
+{
     // if( gettoken() == -1 ) return -1;
 
     HTTPClient resthttp;
@@ -121,8 +125,8 @@ int BaiduRest::Pcm2String(uint8_t* pcm_buff, uint32_t pcm_lan, String dev_pid,
     return 0;
 }
 
-int BaiduRest::String2Pcm(String str, int spd, int pit, int vol, int per,
-                          uint8_t* pcm_buff, size_t* len) {
+int BaiduRest::String2Pcm(String str, int spd, int pit, int vol, int per, uint8_t* pcm_buff, size_t* len)
+{
     spd = (spd > 15) ? 15 : spd;
     pit = (pit > 15) ? 15 : pit;
     vol = (vol > 15) ? 15 : vol;
@@ -189,7 +193,8 @@ int BaiduRest::String2Pcm(String str, int spd, int pit, int vol, int per,
     return 0;
 }
 
-int BaiduRest::String2Pcm(String str, int spd, int pit, int vol, int per) {
+int BaiduRest::String2Pcm(String str, int spd, int pit, int vol, int per)
+{
     // if( gettoken() == -1 ) return -1;
 
     spd = (spd > 15) ? 15 : spd;

@@ -27,11 +27,13 @@
 
 // Select time function:
 // static inline unsigned long elapsed() { return micros(); }
-static inline unsigned long elapsed() {
+static inline unsigned long elapsed()
+{
     return millis();
 }
 
-M5Timer::M5Timer() {
+M5Timer::M5Timer()
+{
     unsigned long current_millis = elapsed();
 
     for (int i = 0; i < MAX_TIMERS; i++) {
@@ -44,7 +46,8 @@ M5Timer::M5Timer() {
     numTimers = 0;
 }
 
-void M5Timer::run() {
+void M5Timer::run()
+{
     int i;
     unsigned long current_millis;
 
@@ -103,7 +106,8 @@ void M5Timer::run() {
 
 // find the first available slot
 // return -1 if none found
-int M5Timer::findFirstFreeSlot() {
+int M5Timer::findFirstFreeSlot()
+{
     int i;
 
     // all slots are used
@@ -121,7 +125,8 @@ int M5Timer::findFirstFreeSlot() {
     return -1;
 }
 
-int M5Timer::setTimer(long d, timer_callback f, int n) {
+int M5Timer::setTimer(long d, timer_callback f, int n)
+{
     int freeTimer;
 
     freeTimer = findFirstFreeSlot();
@@ -144,15 +149,18 @@ int M5Timer::setTimer(long d, timer_callback f, int n) {
     return freeTimer;
 }
 
-int M5Timer::setInterval(long d, timer_callback f) {
+int M5Timer::setInterval(long d, timer_callback f)
+{
     return setTimer(d, f, RUN_FOREVER);
 }
 
-int M5Timer::setTimeout(long d, timer_callback f) {
+int M5Timer::setTimeout(long d, timer_callback f)
+{
     return setTimer(d, f, RUN_ONCE);
 }
 
-void M5Timer::deleteTimer(int timerId) {
+void M5Timer::deleteTimer(int timerId)
+{
     if (timerId >= MAX_TIMERS) {
         return;
     }
@@ -177,7 +185,8 @@ void M5Timer::deleteTimer(int timerId) {
 }
 
 // function contributed by code@rowansimms.com
-void M5Timer::restartTimer(int numTimer) {
+void M5Timer::restartTimer(int numTimer)
+{
     if (numTimer >= MAX_TIMERS) {
         return;
     }
@@ -185,7 +194,8 @@ void M5Timer::restartTimer(int numTimer) {
     prev_millis[numTimer] = elapsed();
 }
 
-boolean M5Timer::isEnabled(int numTimer) {
+boolean M5Timer::isEnabled(int numTimer)
+{
     if (numTimer >= MAX_TIMERS) {
         return false;
     }
@@ -193,7 +203,8 @@ boolean M5Timer::isEnabled(int numTimer) {
     return enabled[numTimer];
 }
 
-void M5Timer::enable(int numTimer) {
+void M5Timer::enable(int numTimer)
+{
     if (numTimer >= MAX_TIMERS) {
         return;
     }
@@ -201,7 +212,8 @@ void M5Timer::enable(int numTimer) {
     enabled[numTimer] = true;
 }
 
-void M5Timer::disable(int numTimer) {
+void M5Timer::disable(int numTimer)
+{
     if (numTimer >= MAX_TIMERS) {
         return;
     }
@@ -209,7 +221,8 @@ void M5Timer::disable(int numTimer) {
     enabled[numTimer] = false;
 }
 
-void M5Timer::toggle(int numTimer) {
+void M5Timer::toggle(int numTimer)
+{
     if (numTimer >= MAX_TIMERS) {
         return;
     }
@@ -217,6 +230,7 @@ void M5Timer::toggle(int numTimer) {
     enabled[numTimer] = !enabled[numTimer];
 }
 
-int M5Timer::getNumTimers() {
+int M5Timer::getNumTimers()
+{
     return numTimers;
 }

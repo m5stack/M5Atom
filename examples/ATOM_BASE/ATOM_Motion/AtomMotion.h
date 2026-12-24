@@ -3,13 +3,12 @@
 #define SERVO_ADDRESS 0X38
 
 class AtomMotion {
-   private:
+private:
     void Write1Byte(uint8_t address, uint8_t Register_address, uint8_t data);
     void Write2Byte(uint8_t address, uint8_t Register_address, uint16_t data);
-    uint8_t ReadBytes(uint8_t address, uint8_t subAddress, uint8_t count,
-                      uint8_t* dest);
+    uint8_t ReadBytes(uint8_t address, uint8_t subAddress, uint8_t count, uint8_t* dest);
 
-   public:
+public:
     void Init();  // sda  25     scl  21
 
     uint8_t SetServoAngle(uint8_t Servo_CH, uint8_t angle);

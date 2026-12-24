@@ -61,15 +61,13 @@ typedef struct audioList {
 } audioList_t;
 
 class ATOMSPK {
-   public:
+public:
     bool begin(int __rate = 44100);
-    size_t playRAW(const uint8_t *__audioPtr, size_t __size,
-                   bool __modal = false, bool freeFlag = true,
+    size_t playRAW(const uint8_t *__audioPtr, size_t __size, bool __modal = false, bool freeFlag = true,
                    TickType_t __ticksToWait = portMAX_DELAY);
-    size_t playBeep(int __freq = 2000, int __timems = 200, int __maxval = 10000,
-                    bool __modal = false);
+    size_t playBeep(int __freq = 2000, int __timems = 200, int __maxval = 10000, bool __modal = false);
 
-   private:
+private:
     size_t _rate      = 44100;
     size_t listLength = 0;
 };

@@ -23,7 +23,8 @@ bool direction    = true;
 int VIN_PIN       = 33;
 int FAULT_PIN     = 22;
 
-void setup() {
+void setup()
+{
     M5.begin(true, false, true);
     ledcSetup(ledChannel1, freq, resolution);
     ledcSetup(ledChannel2, freq, resolution);
@@ -33,7 +34,8 @@ void setup() {
     pinMode(FAULT_PIN, INPUT);
 }
 
-void loop() {
+void loop()
+{
     if (M5.Btn.pressedFor(2000)) {
         M5.dis.drawpix(0, 0x000000);
         ledcWrite(ledChannel1, 0);
@@ -54,8 +56,7 @@ void loop() {
     }
 
     M5.update();
-    Serial.println("VIN IN: " +
-                   String((analogRead(VIN_PIN) * 10.0 / 4095.0) * 3.6));
+    Serial.println("VIN IN: " + String((analogRead(VIN_PIN) * 10.0 / 4095.0) * 3.6));
     if (digitalRead(FAULT_PIN) == 0) {
         Serial.println("FAULT!");
     }

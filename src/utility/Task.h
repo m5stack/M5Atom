@@ -6,9 +6,8 @@
 #include <string>
 
 class Task {
-   public:
-    Task(std::string taskName = "task", uint16_t taskSize = 10240,
-         uint8_t priority = 5);
+public:
+    Task(std::string taskName = "task", uint16_t taskSize = 10240, uint8_t priority = 5);
     ~Task();
     void start(void* taskData = nullptr);
     void stop();
@@ -22,7 +21,7 @@ class Task {
     void setTaskName(std::string name);
     void setCore(BaseType_t coreID);
 
-   private:
+private:
     xTaskHandle m_handle;
     void* m_taskdata;
     static void runTask(void* data);

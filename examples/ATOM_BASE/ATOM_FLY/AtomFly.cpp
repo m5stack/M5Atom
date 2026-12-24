@@ -1,12 +1,15 @@
 #include "AtomFly.h"
 
-AtomFly::AtomFly(/* args */) {
+AtomFly::AtomFly(/* args */)
+{
 }
 
-AtomFly::~AtomFly() {
+AtomFly::~AtomFly()
+{
 }
 
-void AtomFly::begin() {
+void AtomFly::begin()
+{
     Wire1.begin(25, 21, 100000UL);
 
     _bmp = new Adafruit_BMP280(&Wire1);
@@ -17,7 +20,8 @@ void AtomFly::begin() {
     }
 }
 
-int AtomFly::initFly(void) {
+int AtomFly::initFly(void)
+{
     unsigned char tempdata[1];
     unsigned char regdata;
 
@@ -111,18 +115,20 @@ int AtomFly::initFly(void) {
     return 0;
 }
 
-void AtomFly::WritePWM(uint8_t Motor, uint8_t pwmData) {
+void AtomFly::WritePWM(uint8_t Motor, uint8_t pwmData)
+{
     ledcWrite(Motor, pwmData);
 }
 
-void AtomFly::WriteAllPWM(uint8_t pwmData) {
+void AtomFly::WriteAllPWM(uint8_t pwmData)
+{
     for (size_t i = 0; i < 4; i++) {
         ledcWrite(i, pwmData);
     }
 }
 
-void AtomFly::I2C_Read_NBytes(uint8_t driver_Addr, uint8_t start_Addr,
-                              uint8_t number_Bytes, uint8_t *read_Buffer) {
+void AtomFly::I2C_Read_NBytes(uint8_t driver_Addr, uint8_t start_Addr, uint8_t number_Bytes, uint8_t *read_Buffer)
+{
     Wire1.beginTransmission(driver_Addr);
     Wire1.write(start_Addr);
     Wire1.endTransmission(false);
@@ -135,15 +141,16 @@ void AtomFly::I2C_Read_NBytes(uint8_t driver_Addr, uint8_t start_Addr,
     }
 }
 
-void AtomFly::I2C_Write_NBytes(uint8_t driver_Addr, uint8_t start_Addr,
-                               uint8_t number_Bytes, uint8_t *write_Buffer) {
+void AtomFly::I2C_Write_NBytes(uint8_t driver_Addr, uint8_t start_Addr, uint8_t number_Bytes, uint8_t *write_Buffer)
+{
     Wire1.beginTransmission(driver_Addr);
     Wire1.write(start_Addr);
     Wire1.write(*write_Buffer);
     Wire1.endTransmission();
 }
-//加速度计
-void AtomFly::getAccelAdc(int16_t *ax, int16_t *ay, int16_t *az) {
+// 加速度计
+void AtomFly::getAccelAdc(int16_t *ax, int16_t *ay, int16_t *az)
+{
     uint8_t buf[6];
     I2C_Read_NBytes(MPU6886_ADDRESS, MPU6886_ACCEL_XOUT_H, 6, buf);
 
@@ -151,8 +158,9 @@ void AtomFly::getAccelAdc(int16_t *ax, int16_t *ay, int16_t *az) {
     *ay = ((int16_t)buf[2] << 8) | buf[3];
     *az = ((int16_t)buf[4] << 8) | buf[5];
 }
-//陀螺仪
-void AtomFly::getGyroAdc(int16_t *gx, int16_t *gy, int16_t *gz) {
+// 陀螺仪
+void AtomFly::getGyroAdc(int16_t *gx, int16_t *gy, int16_t *gz)
+{
     uint8_t buf[6];
     I2C_Read_NBytes(MPU6886_ADDRESS, MPU6886_GYRO_XOUT_H, 6, buf);
 
@@ -161,15 +169,17 @@ void AtomFly::getGyroAdc(int16_t *gx, int16_t *gy, int16_t *gz) {
     *gz = ((uint16_t)buf[4] << 8) | buf[5];
 }
 
-void AtomFly::getTempAdc(int16_t *t) {
+void AtomFly::getTempAdc(int16_t *t)
+{
     uint8_t buf[2];
     I2C_Read_NBytes(MPU6886_ADDRESS, MPU6886_TEMP_OUT_H, 2, buf);
 
     *t = ((uint16_t)buf[0] << 8) | buf[1];
 }
 
-//!俯仰，航向，横滚：pitch，yaw，roll，指三维空间中飞行器的旋转状态。
-void AtomFly::getAhrsData(float *pitch, float *roll, float *yaw) {
+//! 俯仰，航向，横滚：pitch，yaw，roll，指三维空间中飞行器的旋转状态。
+void AtomFly::getAhrsData(float *pitch, float *roll, float *yaw)
+{
     float accX = 0;
     float accY = 0;
     float accZ = 0;
@@ -180,10 +190,10 @@ void AtomFly::getAhrsData(float *pitch, float *roll, float *yaw) {
 
     getGyroData(&gyroX, &gyroY, &gyroZ);
     getAccelData(&accX, &accY, &accZ);
-    MahonyAHRSupdateIMU(gyroX * DEG_TO_RAD, gyroY * DEG_TO_RAD,
-                        gyroZ * DEG_TO_RAD, accX, accY, accZ, pitch, roll, yaw);
+    MahonyAHRSupdateIMU(gyroX * DEG_TO_RAD, gyroY * DEG_TO_RAD, gyroZ * DEG_TO_RAD, accX, accY, accZ, pitch, roll, yaw);
 }
-void AtomFly::getAttitude(double *pitch, double *roll) {
+void AtomFly::getAttitude(double *pitch, double *roll)
+{
     float accX = 0;
     float accY = 0;
     float accZ = 0;
@@ -205,7 +215,8 @@ void AtomFly::getAttitude(double *pitch, double *roll) {
     (*pitch) = _alpha * (*pitch) + (1 - _alpha) * _last_theta;
     (*roll)  = _alpha * (*roll) + (1 - _alpha) * _last_phi;
 }
-void AtomFly::getGres() {
+void AtomFly::getGres()
+{
     switch (Gyscale) {
             // Possible gyro scales (and their register bit settings) are:
         case GFS_250DPS:
@@ -223,7 +234,8 @@ void AtomFly::getGres() {
     }
 }
 
-void AtomFly::getAres() {
+void AtomFly::getAres()
+{
     switch (Acscale) {
             // Possible accelerometer scales (and their register bit settings)
             // are: 2 Gs (00), 4 Gs (01), 8 Gs (10), and 16 Gs  (11). Here's a
@@ -244,7 +256,8 @@ void AtomFly::getAres() {
     }
 }
 
-void AtomFly::SetGyroFsr(Gscale scale) {
+void AtomFly::SetGyroFsr(Gscale scale)
+{
     // return IIC_Write_Byte(MPU_GYRO_CFG_REG,scale<<3);//设置陀螺仪满量程范围
     unsigned char regdata;
     regdata = (scale << 3);
@@ -255,7 +268,8 @@ void AtomFly::SetGyroFsr(Gscale scale) {
     getGres();
 }
 
-void AtomFly::SetAccelFsr(Ascale scale) {
+void AtomFly::SetAccelFsr(Ascale scale)
+{
     unsigned char regdata;
     regdata = (scale << 3);
     I2C_Write_NBytes(MPU6886_ADDRESS, MPU6886_ACCEL_CONFIG, 1, &regdata);
@@ -265,7 +279,8 @@ void AtomFly::SetAccelFsr(Ascale scale) {
     getAres();
 }
 
-void AtomFly::getAccelData(float *ax, float *ay, float *az) {
+void AtomFly::getAccelData(float *ax, float *ay, float *az)
+{
     int16_t accX = 0;
     int16_t accY = 0;
     int16_t accZ = 0;
@@ -276,7 +291,8 @@ void AtomFly::getAccelData(float *ax, float *ay, float *az) {
     *az = (float)accZ * aRes;
 }
 
-void AtomFly::getGyroData(float *gx, float *gy, float *gz) {
+void AtomFly::getGyroData(float *gx, float *gy, float *gz)
+{
     int16_t gyroX = 0;
     int16_t gyroY = 0;
     int16_t gyroZ = 0;
@@ -287,30 +303,35 @@ void AtomFly::getGyroData(float *gx, float *gy, float *gz) {
     *gz = (float)gyroZ * gRes;
 }
 
-void AtomFly::getTempData(float *t) {
+void AtomFly::getTempData(float *t)
+{
     int16_t temp = 0;
     getTempAdc(&temp);
 
     *t = (float)temp / 326.8 + 25.0;
 }
 
-uint16_t AtomFly::bswap(byte b[]) {
+uint16_t AtomFly::bswap(byte b[])
+{
     // Big Endian unsigned short to little endian unsigned short
     uint16_t val = ((b[0] << 8) & b[1]);
     return val;
 }
 
-uint16_t AtomFly::makeuint16(int lsb, int msb) {
+uint16_t AtomFly::makeuint16(int lsb, int msb)
+{
     return ((msb & 0xFF) << 8) | (lsb & 0xFF);
 }
 
-void AtomFly::write_byte_data(byte data) {
+void AtomFly::write_byte_data(byte data)
+{
     Wire1.beginTransmission(TOF_ADDR);
     Wire1.write(data);
     Wire1.endTransmission();
 }
 
-void AtomFly::write_byte_data_at(byte reg, byte data) {
+void AtomFly::write_byte_data_at(byte reg, byte data)
+{
     // write data word at address and register
     Wire1.beginTransmission(TOF_ADDR);
     Wire1.write(reg);
@@ -318,7 +339,8 @@ void AtomFly::write_byte_data_at(byte reg, byte data) {
     Wire1.endTransmission();
 }
 
-void AtomFly::write_word_data_at(byte reg, uint16_t data) {
+void AtomFly::write_word_data_at(byte reg, uint16_t data)
+{
     // write data word at address and register
     byte b0 = (data & 0xFF);
     byte b1 = ((data >> 8) && 0xFF);
@@ -330,14 +352,16 @@ void AtomFly::write_word_data_at(byte reg, uint16_t data) {
     Wire1.endTransmission();
 }
 
-byte AtomFly::read_byte_data() {
+byte AtomFly::read_byte_data()
+{
     Wire1.requestFrom(TOF_ADDR, 1);
     while (Wire1.available() < 1) delay(1);
     byte b = Wire1.read();
     return b;
 }
 
-byte AtomFly::read_byte_data_at(byte reg) {
+byte AtomFly::read_byte_data_at(byte reg)
+{
     // write_byte_data((byte)0x00);
     write_byte_data(reg);
     Wire1.requestFrom(TOF_ADDR, 1);
@@ -346,7 +370,8 @@ byte AtomFly::read_byte_data_at(byte reg) {
     return b;
 }
 
-uint16_t AtomFly::read_word_data_at(byte reg) {
+uint16_t AtomFly::read_word_data_at(byte reg)
+{
     write_byte_data(reg);
     Wire1.requestFrom(TOF_ADDR, 2);
     while (Wire1.available() < 2) delay(1);
@@ -355,7 +380,8 @@ uint16_t AtomFly::read_word_data_at(byte reg) {
     return bswap(_gbuf);
 }
 
-void AtomFly::read_block_data_at(byte reg, int sz) {
+void AtomFly::read_block_data_at(byte reg, int sz)
+{
     int i = 0;
     write_byte_data(reg);
     Wire1.requestFrom(TOF_ADDR, sz);
@@ -365,12 +391,14 @@ void AtomFly::read_block_data_at(byte reg, int sz) {
     }
 }
 
-uint16_t AtomFly::VL53L0X_decode_vcsel_period(short vcsel_period_reg) {
+uint16_t AtomFly::VL53L0X_decode_vcsel_period(short vcsel_period_reg)
+{
     uint16_t vcsel_period_pclks = (vcsel_period_reg + 1) << 1;
     return vcsel_period_pclks;
 }
 
-uint16_t AtomFly::readTOF() {
+uint16_t AtomFly::readTOF()
+{
     write_byte_data_at(VL53L0X_REG_SYSRANGE_START, 0x01);
 
     byte val = 0;

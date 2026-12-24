@@ -25,15 +25,14 @@ const char *password = "66666666";
 
 WiFiServer server(80);
 
-void setup() {
-    M5.begin();  // Init M5Atom.  初始化M5Atom
-    Serial.println(
-        "\nWIFI ACCESS POINT");  // Screen print string.  屏幕打印字符串
+void setup()
+{
+    M5.begin();                             // Init M5Atom.  初始化M5Atom
+    Serial.println("\nWIFI ACCESS POINT");  // Screen print string.  屏幕打印字符串
     Serial.printf("Please connect:%s \nThen access to:", ssid);
-    WiFi.softAP(
-        ssid,
-        password);  // You can remove the password parameter if you want the AP
-                    // to be open.  如果你想建立开放式热点,可以删除密码
+    WiFi.softAP(ssid,
+                password);             // You can remove the password parameter if you want the AP
+                                       // to be open.  如果你想建立开放式热点,可以删除密码
     IPAddress myIP = WiFi.softAPIP();  // Get the softAP interface IP address.
                                        // 获取AP接口IP地址
     Serial.println(myIP);
@@ -41,24 +40,21 @@ void setup() {
                      // 启动建立的物联网网络服务器
 }
 
-void loop() {
-    WiFiClient client =
-        server
-            .available();  // listen for incoming clients.
-                           // 检查有没有设备通过网络向M5Stack网络服务器发送请求
+void loop()
+{
+    WiFiClient client = server.available();  // listen for incoming clients.
+                                             // 检查有没有设备通过网络向M5Stack网络服务器发送请求
 
     if (client) {  // if you get a client.  如果收到请求
         Serial.print("New Client:");
-        String currentLine =
-            "";  // make a String to hold incoming data from the client.
-                 // 创建一个String来保存来自客户端的传入数据
-        while (client.connected()) {  // loop while the client's
-                                      // connected,continuously receiving data.
-                                      // 在客户端连接时进行循环,不断接收数据
-            if (client.available()) {  // if there's bytes to read from the
-                                       // client.  如果有数据可读取
-                char c =
-                    client.read();  // store the read a byte.  存储读取到的数据
+        String currentLine = "";         // make a String to hold incoming data from the client.
+                                         // 创建一个String来保存来自客户端的传入数据
+        while (client.connected()) {     // loop while the client's
+                                         // connected,continuously receiving data.
+                                         // 在客户端连接时进行循环,不断接收数据
+            if (client.available()) {    // if there's bytes to read from the
+                                         // client.  如果有数据可读取
+                char c = client.read();  // store the read a byte.  存储读取到的数据
                 Serial.write(c);
                 if (c == '\n') {  // if the byte is a newline character.
                                   // 如果读取到的字节为换行符
@@ -73,7 +69,7 @@ void loop() {
                         // HTTP/1.1 200 OK) HTTP的开头总是以响应代码开始(例如
                         // HTTP/1.1 200 OK) and a content-type so the client
                         // knows what's coming, then a blank line:
-                        //然后是content-type，这样客户端就知道接下来会发生什么，然后是空行:
+                        // 然后是content-type，这样客户端就知道接下来会发生什么，然后是空行:
                         client.println("HTTP/1.1 200 OK");
                         client.println("Content-type:text/html");
                         client.println();
@@ -99,12 +95,11 @@ void loop() {
                               // currentLine:如果得到新的一行,那么清除当前行
                         currentLine = "";
                     }
-                } else if (c !=
-                           '\r') {  // if you got anything else but a carriage
-                                    // return character.
-                                    // 如果你得到了除了回车符以外的其他字符，
-                    currentLine += c;  // add it to the end of the currentLine.
-                                       // 将它添加到currentLine的末尾
+                } else if (c != '\r') {  // if you got anything else but a carriage
+                                         // return character.
+                                         // 如果你得到了除了回车符以外的其他字符，
+                    currentLine += c;    // add it to the end of the currentLine.
+                                         // 将它添加到currentLine的末尾
                 }
 
                 // Check to see if the client request was "GET /H" or "GET /L":

@@ -22,13 +22,15 @@ key control switch 2 when breathing with blue light
 bool Num  = 0;
 bool Num2 = 0;
 
-void setup() {
+void setup()
+{
     M5.begin(true, false, true);
     pinMode(SWITCH1, OUTPUT);
     pinMode(SWITCH2, OUTPUT);
 }
 
-void breathLight() {
+void breathLight()
+{
     for (int i = 128; i > 0; i--) {
         M5.dis.drawpix(0, 0x00aaff);
         M5.dis.setBrightness(i);
@@ -83,7 +85,8 @@ void breathLight() {
     }
 }
 
-void loop() {
+void loop()
+{
     breathLight();
     M5.update();
 }

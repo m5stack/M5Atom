@@ -56,11 +56,10 @@ typedef enum {
 typedef union {
     uint32_t U; /**< \brief Unsigned access */
     struct {
-        uint8_t DLC : 4; /**< \brief [3:0] DLC, Data length container */
-        unsigned int unknown_2 : 2; /**< \brief \internal unknown */
-        CAN_RTR_t RTR : 1; /**< \brief [6:6] RTR, Remote Transmission Request */
-        CAN_frame_format_t
-            FF : 1; /**< \brief [7:7] Frame Format, see# CAN_frame_format_t*/
+        uint8_t DLC : 4;               /**< \brief [3:0] DLC, Data length container */
+        unsigned int unknown_2 : 2;    /**< \brief \internal unknown */
+        CAN_RTR_t RTR : 1;             /**< \brief [6:6] RTR, Remote Transmission Request */
+        CAN_frame_format_t FF : 1;     /**< \brief [7:7] Frame Format, see# CAN_frame_format_t*/
         unsigned int reserved_24 : 24; /**< \brief \internal Reserved */
     } B;
 } CAN_FIR_t;
@@ -77,8 +76,8 @@ typedef struct {
 } CAN_frame_t;
 
 typedef enum {
-    Dual_Mode = 0, /**< \brief The dual acceptance filter option is enabled (two
-                      filters, each with the length of 16 bit are active) */
+    Dual_Mode = 0,  /**< \brief The dual acceptance filter option is enabled (two
+                       filters, each with the length of 16 bit are active) */
     Single_Mode = 1 /**< \brief The single acceptance filter option is enabled
                        (one filter with the length of 32 bit is active) */
 } CAN_filter_mode_t;

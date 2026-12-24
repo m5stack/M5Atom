@@ -35,8 +35,8 @@ float Lat;
 float Lon;
 String Utc;
 
-bool writeLog(
-    String filename) {  // Write GPSdata to SDcard.  将 GPS 数据写入 SD 卡
+bool writeLog(String filename)
+{  // Write GPSdata to SDcard.  将 GPS 数据写入 SD 卡
     txtFile = SD.open(filename, FILE_APPEND);
     if (txtFile) {
         txtFile.print(Lat);
@@ -51,7 +51,8 @@ bool writeLog(
     return true;
 }
 
-void setup() {
+void setup()
+{
     M5.begin(true, false, true);
     chipid = ESP.getEfuseMac();
     sprintf(chipname, "SerialBT_%04X", (uint16_t)(chipid >> 32));
@@ -75,7 +76,8 @@ void setup() {
     GPS.start();
 }
 
-void loop() {
+void loop()
+{
     GPS.upDate();
     Lat = GPS.s_GNRMC.Latitude;
     Lon = GPS.s_GNRMC.Longitude;

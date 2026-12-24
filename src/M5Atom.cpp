@@ -4,13 +4,16 @@
 
 #include "M5Atom.h"
 
-M5Atom::M5Atom() {
+M5Atom::M5Atom()
+{
 }
 
-M5Atom::~M5Atom() {
+M5Atom::~M5Atom()
+{
 }
 
-void M5Atom::begin(bool SerialEnable, bool I2CEnable, bool DisplayEnable) {
+void M5Atom::begin(bool SerialEnable, bool I2CEnable, bool DisplayEnable)
+{
     if (_isInited) return;
 
     _isInited = true;
@@ -34,7 +37,8 @@ void M5Atom::begin(bool SerialEnable, bool I2CEnable, bool DisplayEnable) {
     }
 }
 
-void M5Atom::update() {
+void M5Atom::update()
+{
     M5.Btn.read();
 }
 
